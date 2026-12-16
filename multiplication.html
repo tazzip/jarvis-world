@@ -2339,10 +2339,11 @@ showScreen(els.selectScreen);
 
 
 
+
 /* ===== Cloud sync: parent Google sign-in (Firebase) ===== */
 (function () {
   var FIELD = "mathGoal";
-  var HOSTS = ["jarvis-world.netlify.app", "localhost", "127.0.0.1"];
+  var HOSTS = ["jarvis-world.netlify.app", "tazzip.github.io", "localhost", "127.0.0.1"];
   if (typeof location === "undefined" || HOSTS.indexOf(location.hostname) === -1) return;
   var TS_KEY = STORAGE_KEY + ".updatedAt";
   var NAME_KEY = "jarvisChildName";
