@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.4.0">
-<title>Jarvis Learning World v2.4.0</title>
+<meta name="jarvis-learning-world-version" content="2.4.1">
+<title>Jarvis Learning World v2.4.1</title>
 <!--
   Jarvis Learning World
-  Version 2.4.0 (2026-12-18)
+  Version 2.4.1 (2026-12-18)
   - 聽寫讀講 Listening/Writing/Reading/Speaking sections for Chinese, English, French
   - Writing: touchscreen tracing with coverage scoring; Speaking: mic speech recognition with lenient scoring
   - Four subjects: Chinese, English, Math, French
@@ -131,7 +131,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer">Made for Jarvis • No timer • No ads • Progress stays on this device<br><span id="versionLabel">Version 2.4.0</span></p>
+    <p class="footer">Made for Jarvis • No timer • No ads • Progress stays on this device<br><span id="versionLabel">Version 2.4.1</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -338,7 +338,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.4.0";
+const VERSION = "2.4.1";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 const STORAGE_KEY = "jarvisLearningWorld.v1";
 const QUESTIONS_PER_QUIZ = 10;
@@ -983,7 +983,7 @@ els.reviewHomeButton.addEventListener("click", () => { renderHome(); show(els.ho
 els.dictationBackButton.addEventListener("click", () => { if (reviewDictation === 202 || reviewDictation === 203) { openLangSection("english", "read"); } else if (reviewDictation === 201) { openLangSection("french", "read"); } else { renderReviewList(); show(els.reviewScreen); } });
 els.startReviewQuizButton.addEventListener("click", startReviewQuiz);
 
-// ===== v2.4.0 聽寫讀講 Listening / Writing / Reading / Speaking =====
+// ===== v2.4.1 聽寫讀講 Listening / Writing / Reading / Speaking =====
 let currentLang = "chinese";
 const LANG_INFO = {
   chinese: { title: "🀄 中文 Chinese", css: "chinese", recLang: "yue-Hant-HK", recFallback: "zh-HK" },
@@ -1157,10 +1157,12 @@ function drawTraceTemplate() {
   ctx.fillStyle = "rgba(23,50,79,0.16)";
   ctx.fillText(text, c.width / 2, c.height / 2);
   ctx.strokeStyle = "#1d8fe0"; ctx.lineWidth = 16; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  tracePoints.forEach(([x, y], i) => {
-    if (i === 0 || tracePoints[i - 1] === null) { ctx.beginPath(); ctx.moveTo(x, y); }
-    else if (x !== null) ctx.lineTo(x, y);
-    if (x !== null) ctx.stroke();
+  let penDown = false;
+  tracePoints.forEach(p => {
+    if (!p) { penDown = false; return; }
+    if (!penDown) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); penDown = true; }
+    else ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
   });
 }
 function startWriting(lang) {
@@ -1188,9 +1190,9 @@ function tracePos(e) {
   return [(t.clientX - r.left) * els.traceCanvas.width / r.width,
           (t.clientY - r.top) * els.traceCanvas.height / r.height];
 }
-els.traceCanvas.addEventListener("pointerdown", e => { traceDrawing = true; tracePoints.push(tracePos(e)); drawTraceTemplate(); e.preventDefault(); });
+els.traceCanvas.addEventListener("pointerdown", e => { traceDrawing = true; if (tracePoints.length && tracePoints[tracePoints.length - 1] !== null) tracePoints.push(null); tracePoints.push(tracePos(e)); drawTraceTemplate(); e.preventDefault(); });
 els.traceCanvas.addEventListener("pointermove", e => { if (!traceDrawing) return; tracePoints.push(tracePos(e)); drawTraceTemplate(); e.preventDefault(); });
-["pointerup", "pointercancel", "pointerleave"].forEach(ev => els.traceCanvas.addEventListener(ev, () => { traceDrawing = false; }));
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => els.traceCanvas.addEventListener(ev, () => { if (traceDrawing && tracePoints.length && tracePoints[tracePoints.length - 1] !== null) tracePoints.push(null); traceDrawing = false; }));
 els.traceClearButton.addEventListener("click", () => { tracePoints = []; els.writeFeedback.textContent = ""; drawTraceTemplate(); });
 els.traceCheckButton.addEventListener("click", () => {
   const c = els.traceCanvas;
