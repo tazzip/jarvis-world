@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.4.1">
-<title>Jarvis Learning World v2.4.1</title>
+<meta name="jarvis-learning-world-version" content="2.4.2">
+<title>Jarvis Learning World v2.4.2</title>
 <!--
   Jarvis Learning World
-  Version 2.4.1 (2026-12-18)
+  Version 2.4.2 (2026-12-18)
+  - UI language selector 中文 / English / Français (v2.4.2)
   - 聽寫讀講 Listening/Writing/Reading/Speaking sections for Chinese, English, French
   - Writing: touchscreen tracing with coverage scoring; Speaking: mic speech recognition with lenient scoring
   - Four subjects: Chinese, English, Math, French
@@ -104,10 +105,14 @@
   #traceCanvas{background:#fffdf5;border:4px dashed #ffb020;border-radius:24px;touch-action:none;max-width:100%;cursor:crosshair}
   .big-target{font-size:clamp(2.4rem,8vw,4rem);font-weight:900;text-align:center;margin:14px 0}
   .speak-status{min-height:2.4em;text-align:center;font-weight:900;font-size:1.1rem;margin:12px 0}
+  .ui-lang-bar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-weight:900}
+  .ui-lang-bar button{border:3px solid #d7e6f5;background:#fff;color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit}
+  .ui-lang-bar button.active{background:#ffb020;border-color:#ffb020;color:#5b3a00}
 </style>
 </head>
 <body>
 <main>
+  <div class="ui-lang-bar" id="uiLangBar"><span id="uiLangLabel">🌐 語言 Language Langue:</span><button type="button" data-uilang="zh">中文</button><button type="button" data-uilang="en">English</button><button type="button" data-uilang="fr">Français</button></div>
   <section id="homeScreen">
     <div class="hero">
       <span class="mascot">🦉</span>
@@ -123,7 +128,7 @@
       <div class="meter-track"><div class="meter-fill" id="iceMeterFill" style="width:0%"></div></div>
     </div>
     <div class="mission">
-      <strong>🎯 Daily Mission: finish all 4 subjects today = +5 stickers!</strong>
+      <strong id="missionTitle">🎯 每日任務：今日完成四科 = +5 貼紙！</strong>
       <div class="dots" id="missionDots">⬜ ⬜ ⬜ ⬜</div>
       <div id="missionText">中文 • English • Math • Français</div>
     </div>
@@ -131,14 +136,14 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer">Made for Jarvis • No timer • No ads • Progress stays on this device<br><span id="versionLabel">Version 2.4.1</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.4.2</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
     <div class="quiz-card">
       <div class="quiz-top">
         <span class="tag" id="learnTitle">Learn first</span>
-        <span class="tag">👀 Look at the cards, then try the quiz!</span>
+        <span class="tag" id="learnHint">👀 睇吓啲卡，再做測驗！</span>
       </div>
       <div class="learn-grid" id="learnGrid"></div>
       <div class="quiz-actions">
@@ -153,7 +158,7 @@
   <section id="englishScreen" class="hidden">
     <div class="quiz-card">
       <div class="quiz-top"><span class="tag">🔤 English</span>
-      <span class="tag">Choose one!</span></div>
+      <span class="tag" id="englishChoose">揀一個！</span></div>
       <div class="subjects">
         <button class="subject english" id="englishPhonicsButton" type="button">
           <span class="icon">🔤</span><strong>Phonics</strong>
@@ -180,7 +185,7 @@
   <section id="frenchScreen" class="hidden">
     <div class="quiz-card">
       <div class="quiz-top"><span class="tag">⚜️ Français</span>
-      <span class="tag">Choisis, Jarvis!</span></div>
+      <span class="tag" id="frenchChoose">揀一個，Jarvis！</span></div>
       <div class="subjects">
         <button class="subject french" id="pronunciationButton" type="button">
           <span class="icon">🎤</span><strong>Pronunciation 發音練習</strong>
@@ -206,8 +211,8 @@
 
   <section id="reviewScreen" class="hidden">
     <div class="quiz-card">
-      <div class="quiz-top"><span class="tag">📚 School Review — Dictation</span>
-      <span class="tag">Tap a dictation, learn the words, then quiz!</span></div>
+      <div class="quiz-top"><span class="tag" id="reviewTitle">📚 學校溫習</span>
+      <span class="tag" id="reviewHint">揀一課，學啲字，再做測驗！</span></div>
       <div class="subjects" id="dictationGrid"></div>
       <div class="quiz-actions">
         <button class="control" id="reviewBackButton" type="button">⬅ Français</button>
@@ -220,7 +225,7 @@
     <div class="quiz-card">
       <div class="quiz-top">
         <span class="tag" id="dictationTitle">Dictation</span>
-        <span class="tag">👀👂 Tap a card to hear it, then try the quiz!</span>
+        <span class="tag" id="dictationHint">👀👂 撳卡聽發音，再做測驗！</span>
       </div>
       <div class="learn-grid" id="wordGrid"></div>
       <div class="quiz-actions">
@@ -234,7 +239,7 @@
   <section id="langScreen" class="hidden">
     <div class="quiz-card">
       <div class="quiz-top"><span class="tag" id="langTitle">Language</span>
-      <span class="tag">聽寫讀講 • Listening • Writing • Reading • Speaking</span></div>
+      <span class="tag" id="langHint">聽寫讀講</span></div>
       <div class="skill-grid" id="skillGrid"></div>
       <div class="quiz-actions"><button class="control" id="langHomeButton" type="button">🏠 Home</button></div>
     </div>
@@ -325,7 +330,7 @@
 
 <div id="parentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
   <div class="modal">
-    <h2>👨‍👩‍👦 For Grown-Ups</h2>
+    <h2 id="parentTitle">👨‍👩‍👦 家長專區</h2>
     <div id="parentStats"></div>
     <div class="quiz-actions">
       <button class="danger" id="resetStickersButton" type="button">🎟️ Reset Stickers</button>
@@ -338,8 +343,74 @@
 
 <script>
 "use strict";
-const VERSION = "2.4.1";
+const VERSION = "2.4.2";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
+
+// ===== v2.4.2 UI language: 中文 / English / Français =====
+const UI_STRINGS = {
+zh:{morning:"早晨，Jarvis！☀️",afternoon:"午安，Jarvis！🌤️",evening:"晚安，Jarvis！🌙",pick:" 揀一個小島嚟學嘢！",nextIce:"🍦 下一杯雪糕：",earnedIce:" — 啱啱賺到一杯！",sticker:"貼紙",stickers:"貼紙",stars:"星星",mission:"🎯 每日任務：今日完成四科 = +5 貼紙！",missionDone:"🎉 每日任務完成！賺到 +5 貼紙！",footer:"為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機",parent:"👨‍👩‍👦 家長專區",playMath:"▶ 玩 Math Goal ＋－×÷",completedPractice:"✓ 已完成 — 練習模式",newQuestions:"🆕 新題目 — 可以賺貼紙！",start:"▶ 開始",answered:"已答",learnHint:"👀 睇吓啲卡，再做測驗！",startQuiz:"▶ 開始測驗",back:"⬅ 返回",home:"🏠 主頁",choose:"揀一個！",chooseName:"揀一個，Jarvis！",reviewTitle:"📚 學校溫習",reviewHint:"揀一課，學啲字，再做測驗！",dictationHint:"👀👂 撳卡聽發音，再做測驗！",langHint:"聽寫讀講",learnFirst:"先睇卡",tapCantonese:"🔊 撳嚟聽廣東話",tapHear:"🔊 撳嚟聽",practiceOnly:"（練習模式 — 冇貼紙）",question:"第",of:"題，共",listenAgain:"🔊 再聽一次",hint:"💡 提示",hintCost:"💡 提示（-1 貼紙）",correct:"🎉 答啱！",practiceNoChange:"練習模式：貼紙唔變。",seeResult:"睇結果 🏆",next:"下一題 ➜",tryAgain:"再試吓！仲有一次機會。🎟️ ",practiceOnlyShort:"練習模式。",gameOver:"遊戲結束！答案係：",gameOverPenalty:"-1 + 遊戲結束扣 -3 = -4 貼紙",gameOverNext:"遊戲結束 ➜",hintGone:"💡 已經刪走一個錯答案！",greatWork:"做得好，Jarvis！",goodTry:"好努力！你做到第",finished:"你完成咗",missionBonus:" 🎯 每日任務完成：+5 貼紙！",missionPractice:" 🎯 每日任務完成，但呢次係練習模式 — 冇獎勵貼紙。",firstTry:"第一次就啱",thisQuiz:"今次測驗",total:"總數",playAgain:"再玩一次",resetStickers:"🎟️ 重設貼紙",resetQuestions:"🔁 重設題目",resetAll:"重設全部進度",close:"關閉",confirmStickers:"將貼紙重設為 0？星星同進度會保留。",confirmQuestions:"俾全部題目再出現？貼紙、星星同進度會保留。",confirmAll:"重設全部進度？貼紙、星星同完成記錄會清除。",dictationsDone:"課已完成 — 繼續加油！",numbers:"數字",learnQuiz:"▶ 學字 + 測驗",listenRepeat:"聽吓跟住讀！",startSoundQuiz:"🎤 開始聲音測驗（10 題）",startReviewQuiz:"▶ 開始溫習測驗（10 題）",backDictations:"⬅ 課程列表",schoolReview:"學校溫習",whichWord:"👂 聽吓！你聽到邊個字？",whichSound:"— 你聽到邊個聲音？",howSayFrench:"— 法文點講？",whichMissing:"— 欠咗邊個聲音？",done:"已完成",clear:"🧹 清除重寫",check:"✅ 檢查",nextItem:"下一個 ➜",finish:"完成 🏆",writeHint:"用手指跟住淡色字描！",greatTracing:"🎉 描得好！",alreadyDone:"練習模式 — 之前已經完成。",traceWhole:"✏️ 描晒成個字先啦。",traceSlowly:"💪 差唔多！慢慢跟住淡色字描多一次。",listenFirst:"🔊 先聽一次",record:"🎤 開始講",playVoice:"▶ 播返我把聲",speakHintSuffix:" — 先聽一次，再撳 🎤 講出嚟",greatSpeaking:"🎉 講得好！",speakTry:"💪 再試一次。",heard:"我聽到：",allowMic:"🎤 請允許用咪高峰，家長幫手撳 Allow。",recordingNoScore:"🎤 錄緊… 講啦！（呢部機評唔到分，播返自己把聲對比吓。）",listening:"🎤 聽緊，講啦！",micProblem:"（咪高峰或者網絡有問題 — 檢查權限再試。）",recordAgain:"🎤 再講一次",listeningQuiz:"聽力測驗",whichHear:"👂 聽吓，邊個啱？"},
+en:{morning:"Good morning, Jarvis! ☀️",afternoon:"Good afternoon, Jarvis! 🌤️",evening:"Good evening, Jarvis! 🌙",pick:" Pick an island to learn!",nextIce:"🍦 Next ice cream: ",earnedIce:" — you just earned one!",sticker:"sticker",stickers:"stickers",stars:"stars",mission:"🎯 Daily Mission: finish all 4 subjects today = +5 stickers!",missionDone:"🎉 Daily mission complete! +5 stickers earned!",footer:"Made for Jarvis • No timer • No ads • Progress stays on this device",parent:"👨‍👩‍👦 For Grown-Ups",playMath:"▶ Play Math Goal ＋－×÷",completedPractice:"✓ Completed — practice only",newQuestions:"🆕 New questions — earn stickers!",start:"▶ Start",answered:"answered",learnHint:"👀 Look at the cards, then try the quiz!",startQuiz:"▶ Start Quiz",back:"⬅ Back",home:"🏠 Home",choose:"Choose one!",chooseName:"Choose one, Jarvis!",reviewTitle:"📚 School Review",reviewHint:"Pick a lesson, learn the words, then quiz!",dictationHint:"👀👂 Tap a card to hear it, then try the quiz!",langHint:"Listening • Writing • Reading • Speaking",learnFirst:"Learn First",tapCantonese:"🔊 Tap to hear Cantonese",tapHear:"🔊 Tap to hear",practiceOnly:"(Practice only — no stickers)",question:"Question",of:"of",listenAgain:"🔊 Listen again",hint:"💡 Hint",hintCost:"💡 Hint (-1 sticker)",correct:"🎉 Correct!",practiceNoChange:"Practice only: stickers do not change.",seeResult:"See Result 🏆",next:"Next ➜",tryAgain:"Try again! One chance left. 🎟️ ",practiceOnlyShort:"Practice only.",gameOver:"Game over! The answer is: ",gameOverPenalty:"-1 + Game Over penalty -3 = -4 stickers",gameOverNext:"Game Over ➜",hintGone:"💡 One wrong answer is gone!",greatWork:"Great work, Jarvis!",goodTry:"Good try! You reached question",finished:"You finished",missionBonus:" 🎯 Daily mission complete: +5 stickers!",missionPractice:" 🎯 Daily mission done, but this was practice only — no bonus stickers.",firstTry:"first try",thisQuiz:"this quiz",total:"Total",playAgain:"Play Again",resetStickers:"🎟️ Reset Stickers",resetQuestions:"🔁 Reset Questions",resetAll:"Reset All Progress",close:"Close",confirmStickers:"Reset stickers to 0? Stars and progress will stay.",confirmQuestions:"Let all questions appear again? Stickers, stars and progress will stay.",confirmAll:"Reset ALL progress? Stickers, stars and completed subjects will be cleared.",dictationsDone:"lessons done — keep going!",numbers:"Numbers",learnQuiz:"▶ Learn + Quiz",listenRepeat:"listen & repeat!",startSoundQuiz:"🎤 Start Sound Quiz (10 questions)",startReviewQuiz:"▶ Start Review Quiz (10 questions)",backDictations:"⬅ Lessons",schoolReview:"School Review",whichWord:"👂 Listen! Which word do you hear?",whichSound:"— Which sound do you hear?",howSayFrench:"— How do you say it in French?",whichMissing:"— Which sound is missing?",done:"done",clear:"🧹 Clear",check:"✅ Check",nextItem:"Next ➜",finish:"Finish 🏆",writeHint:"Trace the light letters with your finger!",greatTracing:"🎉 Great tracing!",alreadyDone:"Practice only — already done before.",traceWhole:"✏️ Trace the whole letter first!",traceSlowly:"💪 Nearly! Follow the light letters slowly.",listenFirst:"🔊 Listen first",record:"🎤 Record",playVoice:"▶ Play my voice",speakHintSuffix:" — listen first, then tap 🎤 and say it",greatSpeaking:"🎉 Great speaking!",speakTry:"💪 Try again!",heard:"I heard: ",allowMic:"🎤 Please allow the microphone (grown-up: tap Allow).",recordingNoScore:"🎤 Recording… speak! (This device cannot score speaking — listen to your voice and compare.)",listening:"🎤 Listening… speak!",micProblem:"(Mic or network problem — check permission and try again.)",recordAgain:"🎤 Record again",listeningQuiz:"Listening Quiz",whichHear:"👂 Listen! Which one do you hear?"},
+fr:{morning:"Bonjour, Jarvis! ☀️",afternoon:"Bon après-midi, Jarvis! 🌤️",evening:"Bonsoir, Jarvis! 🌙",pick:" Choisis une île pour apprendre!",nextIce:"🍦 Prochaine crème glacée : ",earnedIce:" — tu viens d'en gagner une!",sticker:"autocollant",stickers:"autocollants",stars:"étoiles",mission:"🎯 Mission du jour : termine les 4 matières aujourd'hui = +5 autocollants!",missionDone:"🎉 Mission du jour terminée! +5 autocollants!",footer:"Fait pour Jarvis • Sans minuteur • Sans pub • Progrès sur cet appareil",parent:"👨‍👩‍👦 Pour les parents",playMath:"▶ Jouer à Math Goal ＋－×÷",completedPractice:"✓ Terminé — pratique seulement",newQuestions:"🆕 Nouvelles questions — gagne des autocollants!",start:"▶ Commencer",answered:"répondues",learnHint:"👀 Regarde les cartes, puis fais le quiz!",startQuiz:"▶ Commencer le quiz",back:"⬅ Retour",home:"🏠 Accueil",choose:"Choisis-en un!",chooseName:"Choisis, Jarvis!",reviewTitle:"📚 Révision scolaire",reviewHint:"Choisis une leçon, apprends les mots, puis quiz!",dictationHint:"👀👂 Touche une carte pour l'entendre, puis fais le quiz!",langHint:"Écouter • Écrire • Lire • Parler",learnFirst:"D'abord les cartes",tapCantonese:"🔊 Touche pour entendre le cantonais",tapHear:"🔊 Touche pour entendre",practiceOnly:"(Pratique seulement — pas d'autocollants)",question:"Question",of:"sur",listenAgain:"🔊 Réécouter",hint:"💡 Indice",hintCost:"💡 Indice (-1 autocollant)",correct:"🎉 Bravo, c'est juste!",practiceNoChange:"Pratique seulement : les autocollants ne changent pas.",seeResult:"Voir le résultat 🏆",next:"Suivant ➜",tryAgain:"Réessaie! Il te reste une chance. 🎟️ ",practiceOnlyShort:"Pratique seulement.",gameOver:"Partie terminée! La réponse est : ",gameOverPenalty:"-1 + pénalité -3 = -4 autocollants",gameOverNext:"Partie terminée ➜",hintGone:"💡 Une mauvaise réponse a disparu!",greatWork:"Beau travail, Jarvis!",goodTry:"Bon essai! Tu es arrivé à la question",finished:"Tu as terminé",missionBonus:" 🎯 Mission du jour terminée : +5 autocollants!",missionPractice:" 🎯 Mission terminée, mais c'était de la pratique — pas de bonus.",firstTry:"du premier coup",thisQuiz:"ce quiz",total:"Total",playAgain:"Rejouer",resetStickers:"🎟️ Réinitialiser les autocollants",resetQuestions:"🔁 Réinitialiser les questions",resetAll:"Tout réinitialiser",close:"Fermer",confirmStickers:"Remettre les autocollants à 0? Les étoiles et le progrès restent.",confirmQuestions:"Faire réapparaître toutes les questions? Autocollants, étoiles et progrès restent.",confirmAll:"Tout réinitialiser? Autocollants, étoiles et matières terminées seront effacés.",dictationsDone:"leçons terminées — continue!",numbers:"Nombres",learnQuiz:"▶ Apprendre + Quiz",listenRepeat:"écoute et répète!",startSoundQuiz:"🎤 Quiz des sons (10 questions)",startReviewQuiz:"▶ Quiz de révision (10 questions)",backDictations:"⬅ Leçons",schoolReview:"Révision scolaire",whichWord:"👂 Écoute! Quel mot entends-tu?",whichSound:"— Quel son entends-tu?",howSayFrench:"— Comment dit-on en français?",whichMissing:"— Quel son manque-t-il?",done:"terminés",clear:"🧹 Effacer",check:"✅ Vérifier",nextItem:"Suivant ➜",finish:"Terminer 🏆",writeHint:"Trace les lettres pâles avec ton doigt!",greatTracing:"🎉 Beau tracé!",alreadyDone:"Pratique seulement — déjà fait.",traceWhole:"✏️ Trace toute la lettre d'abord!",traceSlowly:"💪 Presque! Suis lentement les lettres pâles.",listenFirst:"🔊 Écouter d'abord",record:"🎤 Enregistrer",playVoice:"▶ Écouter ma voix",speakHintSuffix:" — écoute d'abord, puis touche 🎤 et dis-le",greatSpeaking:"🎉 Très bien dit!",speakTry:"💪 Réessaie!",heard:"J'ai entendu : ",allowMic:"🎤 Permets le microphone (parent : touche Allow).",recordingNoScore:"🎤 Enregistrement… parle! (Cet appareil ne peut pas noter — écoute ta voix et compare.)",listening:"🎤 J'écoute… parle!",micProblem:"(Problème de micro ou de réseau — vérifie la permission et réessaie.)",recordAgain:"🎤 Réenregistrer",listeningQuiz:"Quiz d'écoute",whichHear:"👂 Écoute! Lequel entends-tu?"}
+};
+const SUBJECT_UI = {
+chinese:{zh:["中文","由零開始 • 數字 • 顏色 • 家人"],en:["Chinese","From zero • Numbers • Colours • Family"],fr:["Chinois","Du début • Nombres • Couleurs • Famille"]},
+english:{zh:["英文","Phonics • 串字 • 閱讀"],en:["English","Phonics • Spelling • Reading"],fr:["Anglais","Phonétique • Orthographe • Lecture"]},
+french:{zh:["法文","生字 • 顏色 • 數字"],en:["French","Words • Colours • Numbers"],fr:["Français","Mots • Couleurs • Nombres"]},
+math:{zh:["數學","⚽ Math Goal • ➕ ➖ ✖️ ➗"],en:["Math","⚽ Math Goal • ➕ ➖ ✖️ ➗"],fr:["Mathématiques","⚽ Math Goal • ➕ ➖ ✖️ ➗"]}
+};
+const SKILL_UI = {
+listen:{zh:["👂","聽","聽聲音揀答案"],en:["👂","Listening","Listen and choose"],fr:["👂","Écouter","Écoute et choisis"]},
+read:{zh:["📖","讀","睇卡認讀"],en:["📖","Reading","Look at cards and read"],fr:["📖","Lire","Regarde les cartes et lis"]},
+write:{zh:["✏️","寫","用手指描字"],en:["✏️","Writing","Trace with your finger"],fr:["✏️","Écrire","Trace avec ton doigt"]},
+speak:{zh:["🎤","講","大聲跟讀"],en:["🎤","Speaking","Say it out loud"],fr:["🎤","Parler","Dis-le à voix haute"]}
+};
+let uiLang = "zh";
+try { const savedUi = localStorage.getItem("jarvisUiLang"); if (UI_STRINGS[savedUi]) uiLang = savedUi; } catch (e) {}
+function t(k) { return (UI_STRINGS[uiLang] && UI_STRINGS[uiLang][k]) || UI_STRINGS.en[k] || k; }
+function subjectName(key) { return SUBJECT_UI[key][uiLang][0]; }
+function subjectDesc(key) { return SUBJECT_UI[key][uiLang][1]; }
+function langTitle(lang) { const icons = { chinese: "🀄", english: "🔤", french: "⚜️" }; return icons[lang] + " " + subjectName(lang); }
+let currentSkill = "listen", currentScreenId = "homeScreen";
+function setText(id, txt) { const n = document.getElementById(id); if (n) n.textContent = txt; }
+function applyUiLang() {
+  document.documentElement.lang = uiLang === "zh" ? "zh-Hant" : uiLang === "fr" ? "fr-CA" : "en-CA";
+  document.querySelectorAll("[data-uilang]").forEach(b => b.classList.toggle("active", b.dataset.uilang === uiLang));
+  setText("missionTitle", t("mission")); setText("footerText", t("footer"));
+  setText("parentButton", t("parent")); setText("learnHint", t("learnHint"));
+  setText("startQuizButton", t("startQuiz")); setText("learnBackButton", t("back")); setText("learnHomeButton", t("home"));
+  setText("englishChoose", t("choose")); setText("frenchChoose", t("chooseName"));
+  setText("englishHomeButton", t("home")); setText("frenchHomeButton", t("home"));
+  setText("reviewTitle", t("reviewTitle")); setText("reviewHint", t("reviewHint"));
+  setText("reviewHomeButton", t("home")); setText("dictationHint", t("dictationHint"));
+  setText("dictationBackButton", t("backDictations")); setText("langHint", t("langHint"));
+  setText("langHomeButton", t("home")); setText("sectionBackButton", t("back")); setText("sectionHomeButton", t("home"));
+  setText("traceClearButton", t("clear")); setText("traceCheckButton", t("check")); setText("writeBackButton", t("back"));
+  setText("speakListenButton", t("listenFirst")); setText("speakPlayButton", t("playVoice")); setText("speakBackButton", t("back"));
+  setText("quizHomeButton", t("home")); setText("againButton", t("playAgain")); setText("resultHomeButton", t("home"));
+  setText("parentTitle", t("parent")); setText("resetStickersButton", t("resetStickers"));
+  setText("resetQuestionsButton", t("resetQuestions")); setText("resetAllButton", t("resetAll")); setText("closeParentButton", t("close"));
+  window.__uiLang = uiLang;
+}
+function setUiLang(lang) {
+  if (!UI_STRINGS[lang]) return;
+  uiLang = lang;
+  try { localStorage.setItem("jarvisUiLang", lang); } catch (e) {}
+  if (typeof progress !== "undefined" && progress) progress.uiLang = lang;
+  applyUiLang();
+  renderHome();
+  if (currentScreenId === "langScreen") openLangHub(currentLang);
+  else if (currentScreenId === "sectionScreen") openLangSection(currentLang, currentSkill);
+  else if (currentScreenId === "writeScreen") { const pts = tracePoints; renderWriteItem(); tracePoints = pts; drawTraceTemplate(); }
+  else if (currentScreenId === "speakScreen") renderSpeakItem();
+  else if (currentScreenId === "reviewScreen") renderReviewList();
+  else if (currentScreenId === "dictationScreen" && typeof reviewDictation === "number") openDictation(reviewDictation);
+  else if (currentScreenId === "learnScreen") openChineseLearn();
+  else if (currentScreenId === "quizScreen") { els.quizProgress.textContent = t("question") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length; els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers); els.hintButton.textContent = replayMode ? t("hint") : t("hintCost"); }
+  if (typeof saveProgress === "function") saveProgress();
+}
+document.querySelectorAll("[data-uilang]").forEach(b => b.addEventListener("click", () => setUiLang(b.dataset.uilang)));
+window.__setUiLang = setUiLang;
+
 const STORAGE_KEY = "jarvisLearningWorld.v1";
 const QUESTIONS_PER_QUIZ = 10;
 
@@ -513,7 +584,7 @@ const els = {};
 ].forEach(id => els[id] = document.getElementById(id));
 
 function defaultProgress() {
-  return { stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {} };
+  return { uiLang: "zh", stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {} };
 }
 function loadProgress() {
   try {
@@ -523,6 +594,7 @@ function loadProgress() {
   } catch (e) { return defaultProgress(); }
 }
 let progress = loadProgress();
+if (UI_STRINGS[progress.uiLang]) uiLang = progress.uiLang;
 function saveProgress() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
   renderHome();
@@ -533,7 +605,7 @@ function todayKey() {
 }
 function formatStickers(n, signed) {
   const sign = n < 0 ? "-" : (signed && n > 0 ? "+" : "");
-  const word = Math.abs(n) === 1 ? "sticker" : "stickers";
+  const word = Math.abs(n) === 1 ? t("sticker") : t("stickers");
   const ice = n > 0 ? Math.floor(n / 10) : 0;
   const iceText = ice ? " " + "🍦".repeat(Math.min(ice, 10)) + (ice > 10 ? "×" + ice : "") : "";
   return sign + Math.abs(n) + " " + word + iceText;
@@ -572,21 +644,17 @@ const soundWin = () => { [523,659,784,1046].forEach((f,i)=>beep(f,i*.13,.25)); }
 // --- home ---
 function renderHome() {
   const hour = new Date().getHours();
-  els.greeting.textContent = (hour < 12 ? "Good morning, Jarvis! ☀️" : hour < 18 ? "Good afternoon, Jarvis! 🌤️" : "Good evening, Jarvis! 🌙") +
-    " Pick an island to learn!";
+  els.greeting.textContent = (hour < 12 ? t("morning") : hour < 18 ? t("afternoon") : t("evening")) + t("pick");
   const towardIce = progress.stickers > 0 ? progress.stickers % 10 : 0;
-  els.iceMeterText.textContent = "🍦 Next ice cream: " + towardIce + "/10 stickers" +
-    (towardIce === 0 && progress.stickers > 0 ? " — you just earned one!" : "");
+  els.iceMeterText.textContent = t("nextIce") + towardIce + "/10 " + t("stickers") + (towardIce === 0 && progress.stickers > 0 ? t("earnedIce") : "");
   els.iceMeterFill.style.width = (towardIce * 10) + "%";
   els.walletPill.textContent = "🎟️ " + formatStickers(progress.stickers);
   els.walletPill.classList.toggle("negative", progress.stickers < 0);
-  els.starPill.textContent = "⭐ " + progress.stars + " stars";
+  els.starPill.textContent = "⭐ " + progress.stars + " " + t("stars");
   if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
   const keys = Object.keys(SUBJECTS);
   els.missionDots.textContent = keys.map(k => progress.missionDone[k] ? "✅" : "⬜").join(" ");
-  els.missionText.textContent = progress.missionBonusDate === todayKey()
-    ? "🎉 Daily mission complete! +5 stickers earned!"
-    : keys.map(k => SUBJECTS[k].name).join(" • ");
+  els.missionText.textContent = progress.missionBonusDate === todayKey() ? t("missionDone") : keys.map(k => subjectName(k)).join(" • ");
   els.subjectGrid.innerHTML = "";
   keys.forEach(key => {
     const s = SUBJECTS[key];
@@ -596,9 +664,9 @@ function renderHome() {
     const answeredCount = (progress.answered[key] || []).length;
     const pct = Math.round(answeredCount / s.questions.length * 100);
     if (key === "math") {
-      btn.innerHTML = `<span class="icon">⚽</span><strong>${s.name}</strong>` +
-        `<span class="island">${s.desc}</span>` +
-        `<span class="done">▶ Play Math Goal ＋－×÷</span>`;
+      btn.innerHTML = `<span class="icon">⚽</span><strong>${subjectName(key)}</strong>` +
+        `<span class="island">${subjectDesc(key)}</span>` +
+        `<span class="done">${t("playMath")}</span>`;
       btn.addEventListener("click", () => {
         if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
         progress.missionDone.math = true;
@@ -610,9 +678,9 @@ function renderHome() {
         window.location.href = "multiplication.html";
       });
     } else {
-      btn.innerHTML = `<span class="icon">${s.icon}</span><strong>${s.name}</strong>` +
-        `<span class="island">${s.desc}</span>` +
-        `<span class="done">${isCompleted(key) ? "✓ Completed — practice only" : progress.completed[key] ? "🆕 New questions — earn stickers!" : "▶ Start"} • ${answeredCount}/${s.questions.length} answered</span>` +
+      btn.innerHTML = `<span class="icon">${s.icon}</span><strong>${subjectName(key)}</strong>` +
+        `<span class="island">${subjectDesc(key)}</span>` +
+        `<span class="done">${isCompleted(key) ? t("completedPractice") : progress.completed[key] ? t("newQuestions") : t("start")} • ${answeredCount}/${s.questions.length} ${t("answered")}</span>` +
         `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
       btn.addEventListener("click", () => openSubject(key));
     }
@@ -620,6 +688,7 @@ function renderHome() {
   });
 }
 function show(screen, push) {
+  if (screen && screen.id) currentScreenId = screen.id;
   [els.homeScreen, els.englishScreen, els.frenchScreen, els.reviewScreen, els.dictationScreen, els.learnScreen, els.quizScreen, els.resultScreen, els.langScreen, els.sectionScreen, els.writeScreen, els.speakScreen].forEach(n => n.classList.toggle("hidden", n !== screen));
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (push !== false && screen && screen.id) {
@@ -643,9 +712,9 @@ function openSubject(key) {
   currentSubject = key;
   const s = SUBJECTS[key];
   if (!s.learn) { startQuiz(key); return; }
-  els.learnTitle.textContent = s.icon + " " + s.name + " — Learn First 先睇卡";
+  els.learnTitle.textContent = s.icon + " " + subjectName(key) + " — " + t("learnFirst");
   els.learnGrid.innerHTML = s.learn.map(([char, jyutping, meaning]) =>
-    `<button type="button" class="learn-card" data-char="${char}" style="cursor:pointer;font:inherit"><span class="char">${char}</span><span class="jyutping">${jyutping}</span><span class="meaning">${meaning}</span><span class="meaning">🔊 撳嚟聽廣東話</span></button>`
+    `<button type="button" class="learn-card" data-char="${char}" style="cursor:pointer;font:inherit"><span class="char">${char}</span><span class="jyutping">${jyutping}</span><span class="meaning">${meaning}</span><span class="meaning">${t("tapCantonese")}</span></button>`
   ).join("");
   els.learnGrid.querySelectorAll("[data-char]").forEach(card => card.addEventListener("click", () => {
     const src = CHINESE_AUDIO[card.dataset.char];
@@ -669,18 +738,17 @@ function startQuiz(key) {
   }
   quizQuestions = picked;
   qIndex = 0; firstTryScore = 0; stickersThisQuiz = 0; gameOver = false;
-  els.quizTitle.textContent = SUBJECTS[key].icon + " " + SUBJECTS[key].name +
-    (replayMode ? " (Practice only — no stickers)" : "");
+  els.quizTitle.textContent = SUBJECTS[key].icon + " " + subjectName(key) + (replayMode ? " " + t("practiceOnly") : "");
   show(els.quizScreen);
   renderQuestion();
 }
 function renderQuestion() {
   const q = quizQuestions[qIndex];
   attempts = 0; questionDone = false;
-  els.quizProgress.textContent = "Question " + (qIndex + 1) + " of " + quizQuestions.length;
+  els.quizProgress.textContent = t("question") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length;
   els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   if (q.audio || q.audioSrc) {
-    els.questionText.innerHTML = q.q + '<br><button class="listen-btn" id="listenButton" type="button">🔊 Listen again 再聽一次</button>';
+    els.questionText.innerHTML = q.q + '<br><button class="listen-btn" id="listenButton" type="button">' + t("listenAgain") + '</button>';
     const playQ = () => { if (q.audioSrc) { const a = new Audio(q.audioSrc); a.play().catch(() => {}); } else playDictationAudio(q.audio); };
     document.getElementById("listenButton").addEventListener("click", playQ);
     playQ();
@@ -691,7 +759,7 @@ function renderQuestion() {
   els.feedback.className = "feedback";
   els.nextButton.classList.add("hidden");
   els.hintButton.disabled = false;
-  els.hintButton.textContent = replayMode ? "💡 Hint" : "💡 Hint (-1 sticker)";
+  els.hintButton.textContent = replayMode ? t("hint") : t("hintCost");
   els.choices.innerHTML = "";
   shuffle(q.choices.map((text, i) => ({ text, correct: i === q.answer }))).forEach(choice => {
     const btn = document.createElement("button");
@@ -728,19 +796,17 @@ function choose(btn) {
       firstTryScore += 1;
       if (!replayMode) progress.stars += 1;
     }
-    els.feedback.textContent = "🎉 Correct! " + q.explain + "  🎟️ " +
-      (replayMode ? "Practice only: stickers do not change." : "+1 sticker");
+    els.feedback.textContent = t("correct") + " " + q.explain + "  🎟️ " + (replayMode ? t("practiceNoChange") : "+1 " + t("sticker"));
     els.feedback.className = "feedback good";
     soundCorrect();
-    els.nextButton.textContent = qIndex === quizQuestions.length - 1 ? "See Result 🏆" : "Next ➜";
+    els.nextButton.textContent = qIndex === quizQuestions.length - 1 ? t("seeResult") : t("next");
     els.nextButton.classList.remove("hidden");
     els.hintButton.disabled = true;
   } else if (attempts < 2) {
     btn.classList.add("wrong");
     btn.disabled = true;
     addStickers(-1);
-    els.feedback.textContent = "Try again! One chance left. 🎟️ " +
-      (replayMode ? "Practice only." : "-1 sticker");
+    els.feedback.textContent = t("tryAgain") + (replayMode ? t("practiceOnlyShort") : "-1 " + t("sticker"));
     els.feedback.className = "feedback try";
     soundWrong();
   } else {
@@ -754,11 +820,10 @@ function choose(btn) {
     });
     addStickers(-1);
     addStickers(-3);
-    els.feedback.textContent = "Game over! The answer is: " + q.choices[q.answer] + ". " + q.explain +
-      "  🎟️ " + (replayMode ? "Practice only: stickers do not change." : "-1 + Game Over penalty -3 = -4 stickers");
+    els.feedback.textContent = t("gameOver") + q.choices[q.answer] + ". " + q.explain + "  🎟️ " + (replayMode ? t("practiceNoChange") : t("gameOverPenalty"));
     els.feedback.className = "feedback try";
     soundWrong();
-    els.nextButton.textContent = "Game Over ➜";
+    els.nextButton.textContent = t("gameOverNext");
     els.nextButton.classList.remove("hidden");
     els.hintButton.disabled = true;
   }
@@ -773,8 +838,7 @@ els.hintButton.addEventListener("click", () => {
   wrongBtns[0].style.opacity = ".35";
   addStickers(-1);
   els.hintButton.disabled = true;
-  els.feedback.textContent = "💡 One wrong answer is gone!" +
-    (replayMode ? "" : " 🎟️ -1 sticker");
+  els.feedback.textContent = t("hintGone") + (replayMode ? "" : " 🎟️ -1 " + t("sticker"));
   els.feedback.className = "feedback";
   els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   saveProgress();
@@ -799,19 +863,19 @@ function finishQuiz() {
       if (!replayMode) {
         progress.missionBonusDate = todayKey();
         progress.stickers += 5; stickersThisQuiz += 5;
-        bonusText = " 🎯 Daily mission complete: +5 stickers!";
+        bonusText = t("missionBonus");
       } else {
-        bonusText = " 🎯 Daily mission done, but this was practice only — no bonus stickers.";
+        bonusText = t("missionPractice");
       }
     }
   }
   els.resultIcon.textContent = gameOver ? "⚽" : "🏆";
-  els.resultTitle.textContent = gameOver ? "GAME OVER" : "Great work, Jarvis!";
+  els.resultTitle.textContent = gameOver ? t("gameOverNext").replace(" ➜","") : t("greatWork");
   els.resultMessage.textContent = (gameOver
-    ? "Good try! You reached question " + (qIndex + 1) + " of " + quizQuestions.length + "."
-    : "You finished " + (typeof reviewDictation === "number" ? (DICTATIONS.find(x => x.n === reviewDictation).title || "Dictation " + reviewDictation) + " School Review" : SUBJECTS[currentSubject].name) + "!") + bonusText;
-  els.resultScore.textContent = "⭐ " + firstTryScore + "/" + quizQuestions.length + " first try";
-  els.resultStickers.textContent = "🎟️ " + formatStickers(stickersThisQuiz, true) + " this quiz • Total: " + formatStickers(progress.stickers);
+    ? t("goodTry") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length + "."
+    : t("finished") + " " + (typeof reviewDictation === "number" ? (DICTATIONS.find(x => x.n === reviewDictation).title || "Dictation " + reviewDictation) + " " + t("schoolReview") : subjectName(currentSubject)) + "!") + bonusText;
+  els.resultScore.textContent = "⭐ " + firstTryScore + "/" + quizQuestions.length + " " + t("firstTry");
+  els.resultStickers.textContent = "🎟️ " + formatStickers(stickersThisQuiz, true) + " " + t("thisQuiz") + " • " + t("total") + ": " + formatStickers(progress.stickers);
   saveProgress();
   show(els.resultScreen);
   if (!gameOver) soundWin();
@@ -822,12 +886,12 @@ els.quizHomeButton.addEventListener("click", () => { renderHome(); show(els.home
 
 // --- parent ---
 function renderParent() {
-  let html = `<div class="parent-row"><span>🎟️ Stickers</span><span>${formatStickers(progress.stickers)}</span></div>` +
-    `<div class="parent-row"><span>⭐ Stars</span><span>${progress.stars}</span></div>`;
+  let html = `<div class="parent-row"><span>🎟️ ${t("stickers")}</span><span>${formatStickers(progress.stickers)}</span></div>` +
+    `<div class="parent-row"><span>⭐ ${t("stars")}</span><span>${progress.stars}</span></div>`;
   Object.keys(SUBJECTS).forEach(key => {
     const s = SUBJECTS[key];
-    html += `<div class="parent-row"><span>${s.icon} ${s.name}</span>` +
-      `<span>${(progress.answered[key] || []).filter(id => s.questions.some(q => q.id === id)).length}/${s.questions.length} answered${isCompleted(key) ? " • ✓ completed" : ""}</span></div>`;
+    html += `<div class="parent-row"><span>${s.icon} ${subjectName(key)}</span>` +
+      `<span>${(progress.answered[key] || []).filter(id => s.questions.some(q => q.id === id)).length}/${s.questions.length} ${t("answered")}${isCompleted(key) ? " • ✓ " + t("done") : ""}</span></div>`;
   });
   els.parentStats.innerHTML = html;
 }
@@ -835,16 +899,16 @@ els.parentButton.addEventListener("click", () => { renderParent(); els.parentMod
 els.closeParentButton.addEventListener("click", () => els.parentModal.classList.add("hidden"));
 els.parentModal.addEventListener("click", e => { if (e.target === els.parentModal) els.parentModal.classList.add("hidden"); });
 els.resetStickersButton.addEventListener("click", () => {
-  if (!confirm("Reset Jarvis's stickers to 0? Stars and progress will stay.")) return;
+  if (!confirm(t("confirmStickers"))) return;
   progress.stickers = 0; saveProgress(); renderParent();
 });
 els.resetQuestionsButton.addEventListener("click", () => {
-  if (!confirm("Let all questions appear again? Stickers, stars and progress will stay.")) return;
+  if (!confirm(t("confirmQuestions"))) return;
   progress.answered = {}; progress.skillDone = {}; saveProgress(); renderParent();
 });
 els.resetAllButton.addEventListener("click", () => {
-  if (!confirm("Reset ALL progress? Stickers, stars and completed subjects will be cleared.")) return;
-  progress = defaultProgress(); saveProgress(); renderParent();
+  if (!confirm(t("confirmAll"))) return;
+  const keepUi = uiLang; progress = defaultProgress(); progress.uiLang = keepUi; saveProgress(); renderParent();
 });
 
 
@@ -862,7 +926,7 @@ let reviewMode = "school";
 function renderFrenchHub() {
   const school = DICTATIONS.filter(d => d.n < 100 || d.n >= 104);
   const done = school.filter(d => progress.dictationDone[d.n]).length;
-  els.schoolReviewDone.textContent = done ? `✓ ${done}/${school.length} dictations done — keep going!` : "▶ Start";
+  els.schoolReviewDone.textContent = done ? `✓ ${done}/${school.length} ${t("dictationsDone")}` : t("start");
 }
 function renderReviewList() {
   els.dictationGrid.innerHTML = "";
@@ -870,11 +934,11 @@ function renderReviewList() {
   list.forEach(d => {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "subject french";
-    const nums = d.numbers.length ? ` • Numbers ${d.numbers[0]}–${d.numbers[d.numbers.length-1]}` : "";
+    const nums = d.numbers.length ? ` • ${t("numbers")} ${d.numbers[0]}–${d.numbers[d.numbers.length-1]}` : "";
     const cardTitle = d.n >= 200 ? d.title : reviewMode === "pronunciation" ? `🎤 Sound « ${d.sound} »` : (d.n >= 104 ? d.title : `📚 Review « ${d.sound} »`);
     btn.innerHTML = `<span class="icon">${reviewMode === "pronunciation" ? "🎤" : "📖"}</span><strong>${cardTitle}</strong>` +
       `<span class="island">${d.label}${nums}</span>` +
-      `<span class="done">${progress.dictationDone[d.n] ? "✓ Completed — practice only" : "▶ Learn + Quiz"}</span>`;
+      `<span class="done">${progress.dictationDone[d.n] ? t("completedPractice") : t("learnQuiz")}</span>`;
     btn.addEventListener("click", () => openDictation(d.n));
     els.dictationGrid.appendChild(btn);
   });
@@ -882,14 +946,14 @@ function renderReviewList() {
 function openDictation(n) {
   reviewDictation = n;
   const d = DICTATIONS.find(x => x.n === n);
-  els.dictationTitle.textContent = reviewMode === "pronunciation" ? `🎤 ${d.label} — listen & repeat!` : `📚 ${d.n >= 104 ? d.title : "Review « " + d.sound + " »"} — ${d.label}`;
-  els.startReviewQuizButton.textContent = reviewMode === "pronunciation" ? "🎤 Start Sound Quiz (10 questions)" : "▶ Start Review Quiz (10 questions)";
+  els.dictationTitle.textContent = reviewMode === "pronunciation" ? `🎤 ${d.label} — ${t("listenRepeat")}` : `📚 ${d.n >= 104 ? d.title : "Review « " + d.sound + " »"} — ${d.label}`;
+  els.startReviewQuizButton.textContent = reviewMode === "pronunciation" ? t("startSoundQuiz") : t("startReviewQuiz");
   els.wordGrid.innerHTML = "";
   d.words.forEach(([fr, en, emoji, example, audioFile]) => {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "learn-card word-card";
     btn.innerHTML = `<span class="char">${emoji} ${fr}</span><span class="meaning">${en}</span>` +
-      `<span class="example">${example}</span><span class="jyutping">🔊 Tap to hear</span>`;
+      `<span class="example">${example}</span><span class="jyutping">${t("tapHear")}</span>`;
     btn.addEventListener("click", () => playDictationAudio(`d${d.n}:${audioFile}`));
     els.wordGrid.appendChild(btn);
   });
@@ -897,7 +961,7 @@ function openDictation(n) {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "learn-card word-card";
     btn.innerHTML = `<span class="char">🔢 ${num}</span><span class="meaning">${fr}</span>` +
-      `<span class="jyutping">🔊 Tap to hear</span>`;
+      `<span class="jyutping">${t("tapHear")}</span>`;
     btn.addEventListener("click", () => playDictationAudio(audioFile));
     els.wordGrid.appendChild(btn);
   });
@@ -919,11 +983,11 @@ function startReviewQuiz() {
       const item = wordItems[i % wordItems.length];
       if (i % 2 === 0) {
         const choices = shuffle([item.fr, ...shuffle(wordItems.filter(x => x.fr !== item.fr)).slice(0, 2).map(x => x.fr)]);
-        qs.push({ id: `pron${d.n}-listen${i}`, audio: item.audio, q: "👂 Listen and repeat! Which word do you hear?", choices, answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
+        qs.push({ id: `pron${d.n}-listen${i}`, audio: item.audio, q: t("whichWord"), choices, answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
       } else {
         const blanked = item.fr.toLowerCase().includes(d.sound) ? item.fr.replace(new RegExp(d.sound, "i"), "___") : item.fr;
         const choices = shuffle([d.sound, ...shuffle(sounds.filter(x => x !== d.sound)).slice(0, 2)]);
-        qs.push({ id: `pron${d.n}-sound${i}`, audio: item.audio, q: `👂 ${blanked} — Which sound do you hear?`, choices, answer: choices.indexOf(d.sound), explain: `${item.fr} = ${item.en}` });
+        qs.push({ id: `pron${d.n}-sound${i}`, audio: item.audio, q: `👂 ${blanked} ${t("whichSound")}`, choices, answer: choices.indexOf(d.sound), explain: `${item.fr} = ${item.en}` });
       }
     }
     quizQuestions = qs; qIndex = 0; firstTryScore = 0; stickersThisQuiz = 0; gameOver = false;
@@ -937,14 +1001,14 @@ function startReviewQuiz() {
   shuffledItems.slice(0, 4).forEach((item, i) => {
     const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
     questions.push({ id: `dict${d.n}-listen${i}`, audio: item.audio,
-      q: "👂 Listen! Which word do you hear?", choices,
+      q: t("whichWord"), choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
   });
   // 3 picture/English -> French
   shuffledItems.slice(4, 7).forEach((item, i) => {
     const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
     questions.push({ id: `dict${d.n}-mean${i}`,
-      q: `${item.en} — Comment dit-on en français?`, choices,
+      q: `${item.en} ${t("howSayFrench")}`, choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
   });
   // 3 fill the sound (words containing the dictation sound)
@@ -953,20 +1017,19 @@ function startReviewQuiz() {
     const blanked = fr.replace(new RegExp(d.sound, "i"), "___");
     const choices = shuffle([d.sound, ...shuffle(sounds.filter(x => x !== d.sound)).slice(0, 2)]);
     questions.push({ id: `dict${d.n}-sound${i}`,
-      q: `${emoji} ${blanked} — Which sound is missing?`, choices,
+      q: `${emoji} ${blanked} ${t("whichMissing")}`, choices,
       answer: choices.indexOf(d.sound), explain: `${fr} = ${en}` });
   });
   while (questions.length < QUESTIONS_PER_QUIZ) {
     const item = shuffledItems[questions.length % shuffledItems.length];
     const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
     questions.push({ id: `dict${d.n}-extra${questions.length}`, audio: item.audio,
-      q: "👂 Listen! Which word do you hear?", choices,
+      q: t("whichWord"), choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
   }
   quizQuestions = shuffle(questions).slice(0, QUESTIONS_PER_QUIZ);
   qIndex = 0; firstTryScore = 0; stickersThisQuiz = 0; gameOver = false;
-  els.quizTitle.textContent = `📚 ${d.title || "Dictation " + d.n} School Review` +
-    (replayMode ? " (Practice only — no stickers)" : "");
+  els.quizTitle.textContent = `📚 ${d.title || "Dictation " + d.n} ${t("schoolReview")}` + (replayMode ? " " + t("practiceOnly") : "");
   show(els.quizScreen);
   renderQuestion();
 }
@@ -983,31 +1046,26 @@ els.reviewHomeButton.addEventListener("click", () => { renderHome(); show(els.ho
 els.dictationBackButton.addEventListener("click", () => { if (reviewDictation === 202 || reviewDictation === 203) { openLangSection("english", "read"); } else if (reviewDictation === 201) { openLangSection("french", "read"); } else { renderReviewList(); show(els.reviewScreen); } });
 els.startReviewQuizButton.addEventListener("click", startReviewQuiz);
 
-// ===== v2.4.1 聽寫讀講 Listening / Writing / Reading / Speaking =====
+// ===== v2.4.2 聽寫讀講 Listening / Writing / Reading / Speaking =====
 let currentLang = "chinese";
 const LANG_INFO = {
   chinese: { title: "🀄 中文 Chinese", css: "chinese", recLang: "yue-Hant-HK", recFallback: "zh-HK" },
   english: { title: "🔤 English 英文", css: "english", recLang: "en-CA", recFallback: "en-US" },
   french: { title: "⚜️ Français 法文", css: "french", recLang: "fr-CA", recFallback: "fr-FR" }
 };
-const SKILLS = [
-  ["listen", "👂", "聽 Listening", "Listen and choose 聽聲音揀答案"],
-  ["read", "📖", "讀 Reading", "Look at cards and read 睇卡認讀"],
-  ["write", "✏️", "寫 Writing", "Trace with your finger 用手指描字"],
-  ["speak", "🎤", "講 Speaking", "Say it out loud 大聲跟讀"]
-];
+const SKILLS = ["listen", "read", "write", "speak"];
 function skillDoneCount(lang, skill) {
   return Object.keys(progress.skillDone || {}).filter(k => k.startsWith(lang + "-" + skill + "-")).length;
 }
 function openLangHub(lang) {
   currentLang = lang; currentSubject = lang;
-  els.langTitle.textContent = LANG_INFO[lang].title;
+  els.langTitle.textContent = langTitle(lang);
   els.skillGrid.innerHTML = "";
-  SKILLS.forEach(([skill, icon, name, desc]) => {
+  SKILLS.forEach(skill => { const [icon, name, desc] = SKILL_UI[skill][uiLang];
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "subject " + LANG_INFO[lang].css;
-    const extra = (skill === "write" || skill === "speak") ? ` • ✓ ${skillDoneCount(lang, skill)} done` : "";
-    btn.innerHTML = `<span class="icon">${icon}</span><strong>${name}</strong><span class="island">${desc}</span><span class="done">▶ Start${extra}</span>`;
+    const extra = (skill === "write" || skill === "speak") ? ` • ✓ ${skillDoneCount(lang, skill)} ${t("done")}` : "";
+    btn.innerHTML = `<span class="icon">${icon}</span><strong>${name}</strong><span class="island">${desc}</span><span class="done">${t("start")}${extra}</span>`;
     btn.addEventListener("click", () => openLangSection(lang, skill));
     els.skillGrid.appendChild(btn);
   });
@@ -1016,16 +1074,16 @@ function openLangHub(lang) {
 function sectionCard(icon, title, desc, fn) {
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "subject " + LANG_INFO[currentLang].css;
-  btn.innerHTML = `<span class="icon">${icon}</span><strong>${title}</strong><span class="island">${desc}</span><span class="done">▶ Start</span>`;
+  btn.innerHTML = `<span class="icon">${icon}</span><strong>${title}</strong><span class="island">${desc}</span><span class="done">${t("start")}</span>`;
   btn.addEventListener("click", fn);
   els.sectionGrid.appendChild(btn);
 }
 function openChineseLearn() {
   currentSubject = "chinese";
   const s = SUBJECTS.chinese;
-  els.learnTitle.textContent = "🀄 中文 — Learn First 先睇卡（撳卡聽廣東話）";
+  els.learnTitle.textContent = langTitle("chinese") + " — " + t("learnFirst");
   els.learnGrid.innerHTML = s.learn.map(([char, jyutping, meaning]) =>
-    `<button type="button" class="learn-card" data-char="${char}" style="cursor:pointer;font:inherit"><span class="char">${char}</span><span class="jyutping">${jyutping}</span><span class="meaning">${meaning}</span><span class="jyutping">🔊 Tap to hear</span></button>`
+    `<button type="button" class="learn-card" data-char="${char}" style="cursor:pointer;font:inherit"><span class="char">${char}</span><span class="jyutping">${jyutping}</span><span class="meaning">${meaning}</span><span class="jyutping">${t("tapHear")}</span></button>`
   ).join("");
   els.learnGrid.querySelectorAll("[data-char]").forEach(card => card.addEventListener("click", () => {
     const src = CHINESE_AUDIO[card.dataset.char];
@@ -1034,33 +1092,33 @@ function openChineseLearn() {
   show(els.learnScreen);
 }
 function openLangSection(lang, skill) {
-  currentLang = lang; currentSubject = lang;
+  currentLang = lang; currentSubject = lang; currentSkill = skill;
   if (skill === "write") { startWriting(lang); return; }
   if (skill === "speak") { startSpeaking(lang); return; }
-  const info = SKILLS.find(x => x[0] === skill);
-  els.sectionTitle.textContent = LANG_INFO[lang].title + " — " + info[1] + " " + info[2];
-  els.sectionHint.textContent = info[3];
+  const info = SKILL_UI[skill][uiLang];
+  els.sectionTitle.textContent = langTitle(lang) + " — " + info[0] + " " + info[1];
+  els.sectionHint.textContent = info[2];
   els.sectionGrid.innerHTML = "";
   if (lang === "chinese" && skill === "listen") {
-    sectionCard("👂", "聽字 Listening Quiz", "聽廣東話，揀啱個字 • 5 questions", () => startListeningQuiz("chinese"));
-    sectionCard("🔊", "聽學習卡 Hear the Cards", "撳卡聽廣東話發音", openChineseLearn);
+    sectionCard("👂", {zh:"聽字測驗",en:"Listening Quiz",fr:"Quiz d'écoute"}[uiLang], {zh:"聽廣東話，揀啱個字 • 5 題",en:"Hear Cantonese, choose the character • 5 questions",fr:"Écoute le cantonais, choisis le caractère • 5 questions"}[uiLang], () => startListeningQuiz("chinese"));
+    sectionCard("🔊", {zh:"聽學習卡",en:"Hear the Cards",fr:"Écouter les cartes"}[uiLang], {zh:"撳卡聽廣東話發音",en:"Tap a card to hear Cantonese",fr:"Touche une carte pour entendre le cantonais"}[uiLang], openChineseLearn);
   } else if (lang === "chinese" && skill === "read") {
-    sectionCard("📖", "學習卡 Learn Cards", "33 張卡 • 字 + 粵拼 + 意思", openChineseLearn);
-    sectionCard("🎮", "中文 Quiz", "睇圖揀字 • 10 questions", () => startQuiz("chinese"));
+    sectionCard("📖", {zh:"學習卡",en:"Learn Cards",fr:"Cartes d'apprentissage"}[uiLang], {zh:"33 張卡 • 字 + 粵拼 + 意思",en:"33 cards • character + jyutping + meaning",fr:"33 cartes • caractère + jyutping + sens"}[uiLang], openChineseLearn);
+    sectionCard("🎮", {zh:"中文測驗",en:"Chinese Quiz",fr:"Quiz de chinois"}[uiLang], {zh:"睇圖揀字 • 10 題",en:"Pictures and characters • 10 questions",fr:"Images et caractères • 10 questions"}[uiLang], () => startQuiz("chinese"));
   } else if (lang === "english" && skill === "listen") {
-    sectionCard("👂", "Listening Quiz", "Listen and choose the word • 5 questions", () => startListeningQuiz("english"));
-    sectionCard("🔤", "Phonics Sounds", "Letters a–z • tap to hear", () => { reviewMode = "pronunciation"; openDictation(202); });
+    sectionCard("👂", {zh:"聽力測驗",en:"Listening Quiz",fr:"Quiz d'écoute"}[uiLang], {zh:"聽聲音揀生字 • 5 題",en:"Listen and choose the word • 5 questions",fr:"Écoute et choisis le mot • 5 questions"}[uiLang], () => startListeningQuiz("english"));
+    sectionCard("🔤", {zh:"Phonics 聲音",en:"Phonics Sounds",fr:"Sons phonétiques"}[uiLang], {zh:"字母 a–z • 撳嚟聽",en:"Letters a–z • tap to hear",fr:"Lettres a–z • touche pour entendre"}[uiLang], () => { reviewMode = "pronunciation"; openDictation(202); });
   } else if (lang === "english" && skill === "read") {
-    sectionCard("🔤", "Phonics", "Letters a–z • listen & repeat", () => { reviewMode = "pronunciation"; openDictation(202); });
+    sectionCard("🔤", "Phonics", {zh:"字母 a–z • 聽吓跟讀",en:"Letters a–z • listen & repeat",fr:"Lettres a–z • écoute et répète"}[uiLang], () => { reviewMode = "pronunciation"; openDictation(202); });
     sectionCard("🧩", "Digraphs", "ch • sh • th • wh • ph • ck • ng • qu…", () => { reviewMode = "pronunciation"; openDictation(203); });
-    sectionCard("🎮", "English Quiz", "Words • Spelling • Reading", () => startQuiz("english"));
+    sectionCard("🎮", {zh:"英文測驗",en:"English Quiz",fr:"Quiz d'anglais"}[uiLang], {zh:"生字 • 串字 • 閱讀",en:"Words • Spelling • Reading",fr:"Mots • Orthographe • Lecture"}[uiLang], () => startQuiz("english"));
   } else if (lang === "french" && skill === "listen") {
-    sectionCard("👂", "Pronunciation 發音練習", "Sounds only • Grade 1 + Grade 2 • listen & choose", () => { reviewMode = "pronunciation"; renderReviewList(); show(els.reviewScreen); });
-    sectionCard("🎮", "French Quiz", "Words • Colours • Numbers", () => startQuiz("french"));
+    sectionCard("👂", {zh:"發音練習",en:"Pronunciation",fr:"Prononciation"}[uiLang], {zh:"淨係聲音 • Grade 1 + Grade 2 • 聽吓揀",en:"Sounds only • Grade 1 + Grade 2 • listen & choose",fr:"Sons seulement • 1re + 2e année • écoute et choisis"}[uiLang], () => { reviewMode = "pronunciation"; renderReviewList(); show(els.reviewScreen); });
+    sectionCard("🎮", {zh:"法文測驗",en:"French Quiz",fr:"Quiz de français"}[uiLang], {zh:"生字 • 顏色 • 數字",en:"Words • Colours • Numbers",fr:"Mots • Couleurs • Nombres"}[uiLang], () => startQuiz("french"));
   } else if (lang === "french" && skill === "read") {
-    sectionCard("📚", "School Review", "Grade 2 lessons + Grade 1 review • word cards", () => { reviewMode = "school"; renderReviewList(); show(els.reviewScreen); });
-    sectionCard("🔤", "Phonics — Français", "a e i o u é è ê à ç • ou oi on an…", () => { reviewMode = "pronunciation"; openDictation(201); });
-    sectionCard("🎮", "French Quiz", "Words • Colours • Numbers", () => startQuiz("french"));
+    sectionCard("📚", {zh:"學校溫習",en:"School Review",fr:"Révision scolaire"}[uiLang], {zh:"Grade 2 課程 + Grade 1 溫習 • 生字卡",en:"Grade 2 lessons + Grade 1 review • word cards",fr:"Leçons de 2e année + révision de 1re • cartes de mots"}[uiLang], () => { reviewMode = "school"; renderReviewList(); show(els.reviewScreen); });
+    sectionCard("🔤", {zh:"法文 Phonics",en:"Phonics — Français",fr:"Phonétique — Français"}[uiLang], "a e i o u é è ê à ç • ou oi on an…", () => { reviewMode = "pronunciation"; openDictation(201); });
+    sectionCard("🎮", {zh:"法文測驗",en:"French Quiz",fr:"Quiz de français"}[uiLang], {zh:"生字 • 顏色 • 數字",en:"Words • Colours • Numbers",fr:"Mots • Couleurs • Nombres"}[uiLang], () => startQuiz("french"));
   }
   show(els.sectionScreen);
 }
@@ -1087,11 +1145,11 @@ function startListeningQuiz(lang) {
   const picked = shuffle(items).slice(0, 5);
   quizQuestions = picked.map((item, i) => {
     const choices = shuffle([item.label, ...shuffle(items.filter(x => x.label !== item.label)).slice(0, 2).map(x => x.label)]);
-    return { id: `listen-${lang}-${i}-${item.label}`, q: "👂 Listen! Which one do you hear? 聽吓，邊個啱？",
+    return { id: `listen-${lang}-${i}-${item.label}`, q: t("whichHear"),
       choices, answer: choices.indexOf(item.label), explain: item.explain, audio: item.audio, audioSrc: item.audioSrc };
   });
   qIndex = 0; firstTryScore = 0; stickersThisQuiz = 0; gameOver = false;
-  els.quizTitle.textContent = LANG_INFO[lang].title + " 👂 Listening";
+  els.quizTitle.textContent = langTitle(lang) + " 👂 " + t("listeningQuiz");
   show(els.quizScreen);
   renderQuestion();
 }
@@ -1174,11 +1232,11 @@ function startWriting(lang) {
 }
 function renderWriteItem() {
   tracePoints = []; writePassed = false;
-  els.writeTitle.textContent = LANG_INFO[currentLang].title + " ✏️ Writing 寫";
+  els.writeTitle.textContent = langTitle(currentLang) + " ✏️ " + SKILL_UI.write[uiLang][1];
   els.writeProgress.textContent = (writeIndex + 1) + " / " + writeItems.length;
   els.writeWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   els.writeTarget.textContent = writeItems[writeIndex];
-  els.writeHint.textContent = "用手指跟住淡色字描 Trace the light letters with your finger!";
+  els.writeHint.textContent = t("writeHint");
   els.writeFeedback.textContent = "";
   els.traceNextButton.classList.add("hidden");
   els.traceCheckButton.disabled = false;
@@ -1201,16 +1259,14 @@ els.traceCheckButton.addEventListener("click", () => {
   if (r.pass) {
     writePassed = true;
     const earned = rewardSkill(currentLang, "write", writeItems[writeIndex]);
-    els.writeFeedback.textContent = "🎉 Great tracing! 描得好！" + (earned ? " +1 sticker ⭐" : " Practice only — already done before.");
+    els.writeFeedback.textContent = t("greatTracing") + (earned ? " +1 " + t("sticker") + " ⭐" : " " + t("alreadyDone"));
     els.writeFeedback.className = "speak-status feedback good";
     soundCorrect();
-    els.traceNextButton.textContent = writeIndex >= writeItems.length - 1 ? "Finish 完成 🏆" : "Next 下一個 ➜";
+    els.traceNextButton.textContent = writeIndex >= writeItems.length - 1 ? t("finish") : t("nextItem");
     els.traceNextButton.classList.remove("hidden");
     els.traceCheckButton.disabled = true;
   } else {
-    els.writeFeedback.textContent = tracePoints.length < 10
-      ? "✏️ Trace the whole letter first! 描晒成個字先啦。"
-      : "💪 Nearly! Follow the light letters slowly. 慢慢跟住淡色字描多一次。";
+    els.writeFeedback.textContent = tracePoints.length < 10 ? t("traceWhole") : t("traceSlowly");
     els.writeFeedback.className = "speak-status feedback try";
     soundWrong();
   }
@@ -1275,29 +1331,29 @@ function startSpeaking(lang) {
 }
 function renderSpeakItem() {
   const [target, hint] = speakItems[speakIndex];
-  els.speakTitle.textContent = LANG_INFO[currentLang].title + " 🎤 Speaking 講";
+  els.speakTitle.textContent = langTitle(currentLang) + " 🎤 " + SKILL_UI.speak[uiLang][1];
   els.speakProgress.textContent = (speakIndex + 1) + " / " + speakItems.length;
   els.speakWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   els.speakTarget.textContent = target;
-  els.speakHint.textContent = hint + " — 先聽一次，再撳 🎤 講出嚟";
+  els.speakHint.textContent = hint + t("speakHintSuffix");
   els.speakFeedback.textContent = "";
   els.speakNextButton.classList.add("hidden");
   els.speakPlayButton.classList.add("hidden");
   els.speakRecordButton.disabled = false;
-  els.speakRecordButton.textContent = "🎤 Record 開始講";
+  els.speakRecordButton.textContent = t("record");
 }
 function speakPass() {
   const [target] = speakItems[speakIndex];
   const earned = rewardSkill(currentLang, "speak", target);
-  els.speakFeedback.textContent = "🎉 Great speaking! 講得好！" + (earned ? " +1 sticker ⭐" : " Practice only — already done before.");
+  els.speakFeedback.textContent = t("greatSpeaking") + (earned ? " +1 " + t("sticker") + " ⭐" : " " + t("alreadyDone"));
   els.speakFeedback.className = "speak-status feedback good";
   soundCorrect();
-  els.speakNextButton.textContent = speakIndex >= speakItems.length - 1 ? "Finish 完成 🏆" : "Next 下一個 ➜";
+  els.speakNextButton.textContent = speakIndex >= speakItems.length - 1 ? t("finish") : t("nextItem");
   els.speakNextButton.classList.remove("hidden");
   els.speakWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
 }
 function speakFail(heard) {
-  els.speakFeedback.textContent = "💪 Try again! 再試一次。" + (heard ? " I heard: 「" + heard + "」" : "");
+  els.speakFeedback.textContent = t("speakTry") + (heard ? " " + t("heard") + "「" + heard + "」" : "");
   els.speakFeedback.className = "speak-status feedback try";
   soundWrong();
 }
@@ -1322,21 +1378,21 @@ els.speakRecordButton.addEventListener("click", async () => {
       setTimeout(() => { if (speakRecorder && speakRecorder.state === "recording") speakRecorder.stop(); }, 5000);
     }
   } catch (e) {
-    els.speakFeedback.textContent = "🎤 Please allow the microphone. 請允許用咪高峰，家長幫手撳 Allow。";
+    els.speakFeedback.textContent = t("allowMic");
     els.speakFeedback.className = "speak-status feedback try";
     return;
   }
   if (!Rec) {
-    els.speakFeedback.textContent = "🎤 Recording… 講啦！(This device cannot score speaking — listen to your voice and compare. 呢部機評唔到分，播返自己把聲對比吓。)";
+    els.speakFeedback.textContent = t("recordingNoScore");
     els.speakFeedback.className = "speak-status";
-    els.speakNextButton.textContent = speakIndex >= speakItems.length - 1 ? "Finish 完成 🏆" : "Next 下一個 ➜";
+    els.speakNextButton.textContent = speakIndex >= speakItems.length - 1 ? t("finish") : t("nextItem");
     els.speakNextButton.classList.remove("hidden");
     return;
   }
   if (recognizing) return;
   recognizing = true;
   els.speakRecordButton.disabled = true;
-  els.speakRecordButton.textContent = "🎤 Listening… 聽緊，講啦！";
+  els.speakRecordButton.textContent = t("listening");
   const rec = new Rec();
   rec.lang = LANG_INFO[currentLang].recLang;
   rec.interimResults = false; rec.maxAlternatives = 3;
@@ -1351,12 +1407,12 @@ els.speakRecordButton.addEventListener("click", async () => {
       try { rec.start(); return; } catch (err) {}
     }
     speakFail("");
-    els.speakFeedback.textContent += " (Mic or network problem — check permission and try again. 檢查咪高峰權限再試。)";
+    els.speakFeedback.textContent += " " + t("micProblem");
   };
   rec.onend = () => {
     recognizing = false;
     els.speakRecordButton.disabled = false;
-    els.speakRecordButton.textContent = "🎤 Record 再講一次";
+    els.speakRecordButton.textContent = t("recordAgain");
   };
   try { rec.start(); } catch (e) { recognizing = false; els.speakRecordButton.disabled = false; speakFail(""); }
 });
@@ -1370,6 +1426,7 @@ window.__traceScore = traceScore;
 window.__speechMatch = speechMatch;
 window.__openLangHub = openLangHub;
 
+applyUiLang();
 renderHome();
 
 
@@ -1392,6 +1449,7 @@ renderHome();
   if (typeof location === "undefined" || HOSTS.indexOf(location.hostname) === -1) return;
   var TS_KEY = STORAGE_KEY + ".updatedAt";
   var NAME_KEY = "jarvisChildName";
+  function CT(zh,en,fr){ var l=window.__uiLang||"zh"; return l==="fr"?fr:l==="en"?en:zh; }
   var user = null, db = null, timer = null, applying = false;
   var childName = "";
   try { childName = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
@@ -1399,7 +1457,7 @@ renderHome();
   bar.style.cssText = "position:sticky;top:0;z-index:50;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px;font:700 14px system-ui;background:rgba(255,255,255,.92);border-bottom:2px solid #e5e7eb;flex-wrap:wrap";
   document.body.insertBefore(bar, document.body.firstChild);
   function setBar(html) { bar.innerHTML = html; bindBar(); }
-  setBar("☁️ Loading sign-in…");
+  setBar(CT("☁️ 載入登入中…","☁️ Loading sign-in…","☁️ Chargement…"));
   /* ---- child name ---- */
   function replaceNameIn(node, from, to) {
     if (node.nodeType === 3) {
@@ -1443,12 +1501,12 @@ renderHome();
   function askName(firstTime) {
     var wrap = showModal(
       "<div style='font-size:44px'>🦉</div>" +
-      "<h2 style='margin:6px 0'>Welcome! 歡迎！</h2>" +
-      "<p>Parents: what is your child's name?<br>家長：小朋友叫咩名？</p>" +
+      "<h2 style='margin:6px 0'>"+CT("歡迎！","Welcome!","Bienvenue!")+"</h2>" +
+      "<p>"+CT("家長：小朋友叫咩名？","Parents: what is your child's name?","Parents : comment s'appelle votre enfant?")+"</p>" +
       '<input id="childNameInput" maxlength="20" placeholder="e.g. Jarvis" value="' + (childName || "") + '" style="' + inputCss + '">' +
       "<div>" +
-      '<button id="childNameSave" style="' + btnCss + ';background:#2563eb;color:#fff">Save 儲存</button>' +
-      (firstTime ? '<button id="childNameSkip" style="' + btnCss + ';background:#e5e7eb">Skip 略過</button>' : '<button id="childNameCancel" style="' + btnCss + ';background:#e5e7eb">Cancel 取消</button>') +
+      '<button id="childNameSave" style="' + btnCss + ';background:#2563eb;color:#fff">"+CT("儲存","Save","Enregistrer")+"</button>' +
+      (firstTime ? '<button id="childNameSkip" style="' + btnCss + ';background:#e5e7eb">"+CT("略過","Skip","Passer")+"</button>' : '<button id="childNameCancel" style="' + btnCss + ';background:#e5e7eb">"+CT("取消","Cancel","Annuler")+"</button>') +
       "</div>");
     var input = wrap.querySelector("#childNameInput");
     input.focus();
@@ -1458,7 +1516,7 @@ renderHome();
       applyName(name);
       if (user && db) db.collection("users").doc(user.uid).set({ childName: name }, { merge: true });
       closeModal();
-      if (user) setBar(signedHtml("☁️ Synced"));
+      if (user) setBar(signedHtml(CT("☁️ 已同步","☁️ Synced","☁️ Synchronisé")));
     };
     var skip = wrap.querySelector("#childNameSkip");
     if (skip) skip.onclick = function () { applyName("Friend"); closeModal(); };
@@ -1477,14 +1535,14 @@ renderHome();
       '<div style="text-align:center;max-width:460px;width:100%">' +
       '<div style="font-size:72px">🦉</div>' +
       '<h1 style="margin:4px 0;font-size:38px;color:#1e3a8a">Learning World</h1>' +
-      '<p style="font-weight:700;color:#475569;margin:6px 0 18px">中文 • English • Math • Français<br>俾小朋友玩住學嘢嘅網站</p>' +
+      '<p style="font-weight:700;color:#475569;margin:6px 0 18px">中文 • English • Math • Français<br>"+CT("俾小朋友玩住學嘢嘅網站","A website for kids to learn while playing","Un site pour apprendre en jouant")+"</p>' +
       '<div style="background:rgba(255,255,255,.92);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(30,58,138,.15)">' +
-      '<p style="font-weight:800;margin:0 0 4px">Parents 家長</p>' +
-      '<p style="color:#64748b;font-weight:600;margin:0 0 12px">Sign in so progress follows your child on every device.<br>登入後，進度會跟住小朋友去任何 device。</p>' +
-      '<input id="landingName" maxlength="20" placeholder="Name of your child 小朋友個名" value="' + (childName || "") + '" style="' + inputCss + '">' +
-      '<button id="landingSignIn" style="' + btnCss + ';background:#2563eb;color:#fff;width:92%;font-size:18px">Parent sign-in with Google<br>家長用 Google 登入</button>' +
-      '<div style="margin:10px 0;color:#94a3b8;font-weight:800">— or 或者 —</div>' +
-      '<button id="landingGuest" style="' + btnCss + ';background:#e5e7eb;width:92%">Play as guest 遊客玩（進度只存呢部機）</button>' +
+      '<p style="font-weight:800;margin:0 0 4px">"+CT("家長","Parents","Parents")+"</p>' +
+      '<p style="color:#64748b;font-weight:600;margin:0 0 12px">"+CT("登入後，進度會跟住小朋友去任何 device。","Sign in so progress follows your child on every device.","Connectez-vous pour que le progrès suive votre enfant partout.")+"</p>' +
+      '<input id="landingName" maxlength="20" placeholder="'+CT("小朋友個名","Name of your child","Nom de votre enfant")+'" value="' + (childName || "") + '" style="' + inputCss + '">' +
+      '<button id="landingSignIn" style="' + btnCss + ';background:#2563eb;color:#fff;width:92%;font-size:18px">"+CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google")+"</button>' +
+      '<div style="margin:10px 0;color:#94a3b8;font-weight:800">— "+CT("或者","or","ou")+" —</div>' +
+      '<button id="landingGuest" style="' + btnCss + ';background:#e5e7eb;width:92%">"+CT("遊客玩（進度只存呢部機）","Play as guest (progress stays on this device)","Jouer comme invité (progrès sur cet appareil)")+"</button>' +
       '<p id="landingMsg" style="color:#dc2626;font-weight:700;min-height:20px;margin:8px 0 0"></p>' +
       "</div></div>";
     document.body.appendChild(wrap);
@@ -1531,7 +1589,7 @@ renderHome();
       ? [["chinese", "🀄 中文 Chinese"], ["english", "🔤 English"], ["french", "⚜️ Français Quiz"], ["schoolReview", "📚 School Review"]]
       : [["add", "➕ Addition"], ["sub", "➖ Subtraction"], ["mul", "✖️ Multiplication"], ["div", "➗ Division"]];
     return "<hr style='border:1px solid #e5e7eb;margin:16px 0'>" +
-      "<p>Reset one section only (questions can earn stickers again).<br>只重設一個 section（題目可以再賺 sticker）。</p>" +
+      "<p>"+CT("只重設一個 section（題目可以再賺貼紙）。","Reset one section only (questions can earn stickers again).","Réinitialiser une seule section.")+"</p>" +
       items.map(function (it) {
         return '<button data-section-reset="' + it[0] + '" style="' + btnCss + ';background:#fef3c7;border:2px solid #f59e0b">' + it[1] + " 🔁</button>";
       }).join("");
@@ -1540,7 +1598,7 @@ renderHome();
     wrap.querySelectorAll("[data-section-reset]").forEach(function (b) {
       b.onclick = function () {
         var key = b.getAttribute("data-section-reset");
-        if (!confirm("Reset this section? 重設呢個 section？")) return;
+        if (!confirm(CT("重設呢個 section？","Reset this section?","Réinitialiser cette section?"))) return;
         if (FIELD === "learningWorld") {
           if (key === "schoolReview") { progress.dictationDone = {}; }
           else {
@@ -1553,24 +1611,24 @@ renderHome();
           progress.ops[key] = emptyOp();
           saveProgress(); renderSelect();
         }
-        b.textContent = "✓ Done 已重設";
+        b.textContent = CT("✓ 已重設","✓ Done","✓ Terminé");
         b.disabled = true;
       };
     });
   }
   function showSettings() {
     var wrap = showModal(
-      "<h2 style='margin:6px 0'>⚙️ Parent Settings 家長設定</h2>" +
-      "<p>Child's name 小朋友個名：</p>" +
+      "<h2 style='margin:6px 0'>⚙️ "+CT("家長設定","Parent Settings","Réglages des parents")+"</h2>" +
+      "<p>"+CT("小朋友個名：","Child's name:","Nom de l'enfant :")+"</p>" +
       '<input id="settingsNameInput" maxlength="20" value="' + (childName || "") + '" style="' + inputCss + '">' +
       "<div>" +
-      '<button id="settingsSaveName" style="' + btnCss + ';background:#2563eb;color:#fff">Save name 改名</button>' +
+      '<button id="settingsSaveName" style="' + btnCss + ';background:#2563eb;color:#fff">"+CT("改名","Save name","Enregistrer le nom")+"</button>' +
       "</div><hr style='border:1px solid #e5e7eb;margin:16px 0'>" +
-      "<p>Reset all progress (Learning World + Math Goal, cloud + this device).<br>重設所有進度（雲端＋呢部機）。</p>" +
-      '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ Reset progress 重設進度</button>' +
+      "<p>"+CT("重設所有進度（雲端＋呢部機）。","Reset all progress (cloud + this device).","Tout réinitialiser (nuage + cet appareil).")+"</p>" +
+      '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ "+CT("重設進度","Reset progress","Réinitialiser")+"</button>' +
       sectionResetHtml() +
       "<div id='settingsExtraButtons'></div>" +
-      "<div><button id='settingsClose' style='" + btnCss + ";background:#e5e7eb'>Close 關閉</button></div>");
+      "<div><button id='settingsClose' style='" + btnCss + ";background:#e5e7eb'>"+CT("關閉","Close","Fermer")+"</button></div>");
     bindSectionResets(wrap);
     var extra = wrap.querySelector("#settingsExtraButtons");
     movedButtons.forEach(function (b) { b.style.display = ""; b.style.margin = "4px"; extra.appendChild(b); });
@@ -1579,7 +1637,7 @@ renderHome();
       if (!name) return;
       applyName(name);
       if (user && db) db.collection("users").doc(user.uid).set({ childName: name }, { merge: true });
-      closeModal(); setBar(signedHtml("☁️ Synced"));
+      closeModal(); setBar(signedHtml(CT("☁️ 已同步","☁️ Synced","☁️ Synchronisé")));
     };
     wrap.querySelector("#settingsReset").onclick = function () {
       if (!confirm("Reset ALL progress for " + (childName || "your child") + "? This cannot be undone.\n確定重設所有進度？冇得復原。")) return;
@@ -1641,13 +1699,13 @@ renderHome();
     data[FIELD + "UpdatedAt"] = localTs() || Date.now();
     if (childName) data.childName = childName;
     db.collection("users").doc(user.uid).set(data, { merge: true })
-      .then(function () { setBar(signedHtml("☁️ Synced")); })
-      .catch(function () { setBar(signedHtml("☁️ Sync failed — will retry")); });
+      .then(function () { setBar(signedHtml(CT("☁️ 已同步","☁️ Synced","☁️ Synchronisé"))); })
+      .catch(function () { setBar(signedHtml(CT("☁️ 同步失敗 — 會再試","☁️ Sync failed — will retry","☁️ Échec — nouvel essai"))); });
   }
   function signedHtml(status) {
     return "<span>" + status + " • " + (childName ? childName + " • " : "") + (user.email || "") + "</span>" +
-      '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ Settings</button>' +
-      '<button id="cloudSignOut" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">Sign out</button>';
+      '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ "+CT("設定","Settings","Réglages")+"</button>' +
+      '<button id="cloudSignOut" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">"+CT("登出","Sign out","Se déconnecter")+"</button>';
   }
   function bindBar() {
     var b = document.getElementById("cloudSignOut");
@@ -1663,7 +1721,7 @@ renderHome();
   function onSignIn(u) {
     user = u;
     closeLanding();
-    setBar(signedHtml("☁️ Syncing…"));
+    setBar(signedHtml(CT("☁️ 同步緊…","☁️ Syncing…","☁️ Synchronisation…")));
     db.collection("users").doc(u.uid).get().then(function (doc) {
       var d = doc.exists ? doc.data() : {};
       if (d.childName) applyName(d.childName);
@@ -1674,14 +1732,15 @@ renderHome();
         applying = true;
         progress = Object.assign(defaultProgress(), JSON.parse(cloudJson));
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); localStorage.setItem(TS_KEY, String(cloudTs)); } catch (e) {}
+        if (progress.uiLang && window.__setUiLang) { uiLang = progress.uiLang; try { localStorage.setItem("jarvisUiLang", uiLang); } catch (e) {} applyUiLang(); }
         renderHome();
         applying = false;
-        setBar(signedHtml("☁️ Synced"));
+        setBar(signedHtml(CT("☁️ 已同步","☁️ Synced","☁️ Synchronisé")));
       } else {
         if (!localTs()) { try { localStorage.setItem(TS_KEY, String(Date.now())); } catch (e) {} }
         upload();
       }
-    }).catch(function () { setBar(signedHtml("☁️ Sync failed")); });
+    }).catch(function () { setBar(signedHtml(CT("☁️ 同步失敗","☁️ Sync failed","☁️ Échec de synchronisation"))); });
   }
   function loadScript(src) {
     return new Promise(function (res, rej) {
@@ -1707,9 +1766,9 @@ renderHome();
       firebase.auth().onAuthStateChanged(function (u) {
         if (u) { onSignIn(u); return; }
         user = null;
-        setBar('<span>☁️ Save progress on every device:</span>' +
-          '<button id="cloudSignIn" style="font:inherit;padding:6px 14px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer">Parent sign-in with Google</button>' +
-          '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ Settings</button>');
+        setBar('<span>'+CT("☁️ 喺每部機都儲存進度：","☁️ Save progress on every device:","☁️ Sauvegarder le progrès partout :")+'</span>' +
+          '<button id="cloudSignIn" style="font:inherit;padding:6px 14px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer">"+CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google")+"</button>' +
+          '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ "+CT("設定","Settings","Réglages")+"</button>');
         if (!guestChosen) showLanding();
       });
     })
