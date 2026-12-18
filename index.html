@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.4.2">
-<title>Jarvis Learning World v2.4.2</title>
+<meta name="jarvis-learning-world-version" content="2.4.3">
+<title>Jarvis Learning World v2.4.3</title>
 <!--
   Jarvis Learning World
-  Version 2.4.2 (2026-12-18)
+  Version 2.4.3 (2026-12-18)
+  - Fix sign-in overlay raw template text (v2.4.3)
   - UI language selector 中文 / English / Français (v2.4.2)
   - 聽寫讀講 Listening/Writing/Reading/Speaking sections for Chinese, English, French
   - Writing: touchscreen tracing with coverage scoring; Speaking: mic speech recognition with lenient scoring
@@ -136,7 +137,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.4.2</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.4.3</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -343,7 +344,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.4.2";
+const VERSION = "2.4.3";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -1505,8 +1506,8 @@ renderHome();
       "<p>"+CT("家長：小朋友叫咩名？","Parents: what is your child's name?","Parents : comment s'appelle votre enfant?")+"</p>" +
       '<input id="childNameInput" maxlength="20" placeholder="e.g. Jarvis" value="' + (childName || "") + '" style="' + inputCss + '">' +
       "<div>" +
-      '<button id="childNameSave" style="' + btnCss + ';background:#2563eb;color:#fff">"+CT("儲存","Save","Enregistrer")+"</button>' +
-      (firstTime ? '<button id="childNameSkip" style="' + btnCss + ';background:#e5e7eb">"+CT("略過","Skip","Passer")+"</button>' : '<button id="childNameCancel" style="' + btnCss + ';background:#e5e7eb">"+CT("取消","Cancel","Annuler")+"</button>') +
+      '<button id="childNameSave" style="' + btnCss + ';background:#2563eb;color:#fff">' + CT("儲存","Save","Enregistrer") + '</button>' +
+      (firstTime ? '<button id="childNameSkip" style="' + btnCss + ';background:#e5e7eb">' + CT("略過","Skip","Passer") + '</button>' : '<button id="childNameCancel" style="' + btnCss + ';background:#e5e7eb">' + CT("取消","Cancel","Annuler") + '</button>') +
       "</div>");
     var input = wrap.querySelector("#childNameInput");
     input.focus();
@@ -1535,14 +1536,14 @@ renderHome();
       '<div style="text-align:center;max-width:460px;width:100%">' +
       '<div style="font-size:72px">🦉</div>' +
       '<h1 style="margin:4px 0;font-size:38px;color:#1e3a8a">Learning World</h1>' +
-      '<p style="font-weight:700;color:#475569;margin:6px 0 18px">中文 • English • Math • Français<br>"+CT("俾小朋友玩住學嘢嘅網站","A website for kids to learn while playing","Un site pour apprendre en jouant")+"</p>' +
+      '<p style="font-weight:700;color:#475569;margin:6px 0 18px">中文 • English • Math • Français<br>' + CT("俾小朋友玩住學嘢嘅網站","A website for kids to learn while playing","Un site pour apprendre en jouant") + '</p>' +
       '<div style="background:rgba(255,255,255,.92);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(30,58,138,.15)">' +
-      '<p style="font-weight:800;margin:0 0 4px">"+CT("家長","Parents","Parents")+"</p>' +
-      '<p style="color:#64748b;font-weight:600;margin:0 0 12px">"+CT("登入後，進度會跟住小朋友去任何 device。","Sign in so progress follows your child on every device.","Connectez-vous pour que le progrès suive votre enfant partout.")+"</p>' +
+      '<p style="font-weight:800;margin:0 0 4px">' + CT("家長","Parents","Parents") + '</p>' +
+      '<p style="color:#64748b;font-weight:600;margin:0 0 12px">' + CT("登入後，進度會跟住小朋友去任何 device。","Sign in so progress follows your child on every device.","Connectez-vous pour que le progrès suive votre enfant partout.") + '</p>' +
       '<input id="landingName" maxlength="20" placeholder="'+CT("小朋友個名","Name of your child","Nom de votre enfant")+'" value="' + (childName || "") + '" style="' + inputCss + '">' +
-      '<button id="landingSignIn" style="' + btnCss + ';background:#2563eb;color:#fff;width:92%;font-size:18px">"+CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google")+"</button>' +
-      '<div style="margin:10px 0;color:#94a3b8;font-weight:800">— "+CT("或者","or","ou")+" —</div>' +
-      '<button id="landingGuest" style="' + btnCss + ';background:#e5e7eb;width:92%">"+CT("遊客玩（進度只存呢部機）","Play as guest (progress stays on this device)","Jouer comme invité (progrès sur cet appareil)")+"</button>' +
+      '<button id="landingSignIn" style="' + btnCss + ';background:#2563eb;color:#fff;width:92%;font-size:18px">' + CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google") + '</button>' +
+      '<div style="margin:10px 0;color:#94a3b8;font-weight:800">— ' + CT("或者","or","ou") + ' —</div>' +
+      '<button id="landingGuest" style="' + btnCss + ';background:#e5e7eb;width:92%">' + CT("遊客玩（進度只存呢部機）","Play as guest (progress stays on this device)","Jouer comme invité (progrès sur cet appareil)") + '</button>' +
       '<p id="landingMsg" style="color:#dc2626;font-weight:700;min-height:20px;margin:8px 0 0"></p>' +
       "</div></div>";
     document.body.appendChild(wrap);
@@ -1622,10 +1623,10 @@ renderHome();
       "<p>"+CT("小朋友個名：","Child's name:","Nom de l'enfant :")+"</p>" +
       '<input id="settingsNameInput" maxlength="20" value="' + (childName || "") + '" style="' + inputCss + '">' +
       "<div>" +
-      '<button id="settingsSaveName" style="' + btnCss + ';background:#2563eb;color:#fff">"+CT("改名","Save name","Enregistrer le nom")+"</button>' +
+      '<button id="settingsSaveName" style="' + btnCss + ';background:#2563eb;color:#fff">' + CT("改名","Save name","Enregistrer le nom") + '</button>' +
       "</div><hr style='border:1px solid #e5e7eb;margin:16px 0'>" +
       "<p>"+CT("重設所有進度（雲端＋呢部機）。","Reset all progress (cloud + this device).","Tout réinitialiser (nuage + cet appareil).")+"</p>" +
-      '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ "+CT("重設進度","Reset progress","Réinitialiser")+"</button>' +
+      '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ ' + CT("重設進度","Reset progress","Réinitialiser") + '</button>' +
       sectionResetHtml() +
       "<div id='settingsExtraButtons'></div>" +
       "<div><button id='settingsClose' style='" + btnCss + ";background:#e5e7eb'>"+CT("關閉","Close","Fermer")+"</button></div>");
@@ -1704,8 +1705,8 @@ renderHome();
   }
   function signedHtml(status) {
     return "<span>" + status + " • " + (childName ? childName + " • " : "") + (user.email || "") + "</span>" +
-      '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ "+CT("設定","Settings","Réglages")+"</button>' +
-      '<button id="cloudSignOut" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">"+CT("登出","Sign out","Se déconnecter")+"</button>';
+      '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ ' + CT("設定","Settings","Réglages") + '</button>' +
+      '<button id="cloudSignOut" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">' + CT("登出","Sign out","Se déconnecter") + '</button>';
   }
   function bindBar() {
     var b = document.getElementById("cloudSignOut");
@@ -1767,8 +1768,8 @@ renderHome();
         if (u) { onSignIn(u); return; }
         user = null;
         setBar('<span>'+CT("☁️ 喺每部機都儲存進度：","☁️ Save progress on every device:","☁️ Sauvegarder le progrès partout :")+'</span>' +
-          '<button id="cloudSignIn" style="font:inherit;padding:6px 14px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer">"+CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google")+"</button>' +
-          '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ "+CT("設定","Settings","Réglages")+"</button>');
+          '<button id="cloudSignIn" style="font:inherit;padding:6px 14px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer">' + CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google") + '</button>' +
+          '<button id="cloudSettings" style="font:inherit;padding:4px 12px;border-radius:999px;border:2px solid #cbd5e1;background:#fff;cursor:pointer">⚙️ ' + CT("設定","Settings","Réglages") + '</button>');
         if (!guestChosen) showLanding();
       });
     })
