@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.9.0">
-<title>Jarvis Learning World v2.9.0</title>
+<meta name="jarvis-learning-world-version" content="3.0.0">
+<title>Jarvis Learning World v3.0.0</title>
 <!--
   Jarvis Learning World
-  Version 2.9.0 (2026-12-19)
+  Version 3.0.0 (2026-12-19)
+  - Themes (v3.0.0): boy / girl / neutral in Settings + landing, saved + synced
   - Mini games cost 2 stickers per play: penalty shootout, memory pairs, catch stars (v2.9.0)
   - Virtual pet (choose owl/cat/dragon, grows, feed with stickers) + badge wall (16 badges) (v2.7.0)
   - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
@@ -164,6 +165,42 @@
   .badge.locked{background:#eef2f6;border-color:#cbd5e1;filter:grayscale(1);opacity:.65}
   #badgeToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#17324f;color:#fff;border:3px solid #ffb020;border-radius:999px;padding:14px 26px;font-weight:900;font-size:1.1rem;z-index:50;transition:transform .35s ease;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
   #badgeToast.show{transform:translateX(-50%) translateY(0)}
+
+  /* ===== v3.0.0 themes: boy / girl / neutral (content unchanged) ===== */
+  .theme-decor{font-size:1.7rem;letter-spacing:10px;text-align:center;margin-top:8px}
+  .theme-bar button.active{outline:4px solid #17324f;outline-offset:2px}
+  body[data-theme="boy"]{--ink:#0f2b46;--muted:#3d5a73;background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 42%,#bbf7d0 100%)}
+  body[data-theme="boy"] .hero{background:linear-gradient(135deg,#075985,#0284c7 55%,#16a34a)}
+  body[data-theme="boy"] .primary{background:#0284c7;color:#fff}
+  body[data-theme="boy"] .mission{border-color:#0284c7}
+  body[data-theme="boy"] .pet-card{background:linear-gradient(135deg,#e0f2fe,#dcfce7);border-color:#0284c7}
+  body[data-theme="boy"] .meter-fill,body[data-theme="boy"] .pet-happy-fill{background:linear-gradient(90deg,#0284c7,#22c55e)}
+  body[data-theme="boy"] .ui-lang-bar button.active{background:#0284c7;border-color:#0284c7;color:#fff}
+  body[data-theme="boy"] .diff-bar button.active{background:#166534;border-color:#166534;color:#fff}
+  body[data-theme="boy"] .choice:hover{border-color:#0284c7}
+  body[data-theme="boy"] .listen-btn{background:#166534}
+  body[data-theme="boy"] .word-tile{border-color:#0284c7;background:#e0f2fe}
+  body[data-theme="boy"] .tile-zone{border-color:#22c55e}
+  body[data-theme="boy"] #traceCanvas{border-color:#0284c7}
+  body[data-theme="boy"] .badge{background:linear-gradient(135deg,#e0f2fe,#dcfce7);border-color:#0284c7}
+  body[data-theme="boy"] #badgeToast{border-color:#22c55e}
+  body[data-theme="boy"] .learn-card{background:#eff6ff;border-color:#7dd3fc}
+  body[data-theme="girl"]{--ink:#4a1942;--muted:#7c4a6e;background:linear-gradient(180deg,#fbcfe8 0%,#f5d0fe 45%,#fef3c7 100%)}
+  body[data-theme="girl"] .hero{background:linear-gradient(135deg,#db2777,#9333ea 60%,#f472b6)}
+  body[data-theme="girl"] .primary{background:#db2777;color:#fff}
+  body[data-theme="girl"] .mission{border-color:#db2777}
+  body[data-theme="girl"] .pet-card{background:linear-gradient(135deg,#fdf2f8,#fae8ff);border-color:#e879f9}
+  body[data-theme="girl"] .meter-fill,body[data-theme="girl"] .pet-happy-fill{background:linear-gradient(90deg,#ec4899,#a855f7)}
+  body[data-theme="girl"] .ui-lang-bar button.active{background:#db2777;border-color:#db2777;color:#fff}
+  body[data-theme="girl"] .diff-bar button.active{background:#9333ea;border-color:#9333ea;color:#fff}
+  body[data-theme="girl"] .choice:hover{border-color:#ec4899}
+  body[data-theme="girl"] .listen-btn{background:#9333ea}
+  body[data-theme="girl"] .word-tile{border-color:#db2777;background:#fdf2f8}
+  body[data-theme="girl"] .tile-zone{border-color:#e879f9}
+  body[data-theme="girl"] #traceCanvas{border-color:#ec4899}
+  body[data-theme="girl"] .badge{background:linear-gradient(135deg,#fdf2f8,#fae8ff);border-color:#e879f9}
+  body[data-theme="girl"] #badgeToast{border-color:#ec4899}
+  body[data-theme="girl"] .learn-card{background:#fdf2f8;border-color:#f9a8d4}
 </style>
 </head>
 <body>
@@ -173,6 +210,7 @@
   <section id="homeScreen">
     <div class="hero">
       <span class="mascot">🦉</span>
+      <div class="theme-decor" id="themeDecor">⭐ 🌈 ⭐</div>
       <h1>Jarvis Learning World</h1>
       <p class="subtitle" id="greeting">中文 • English • Math • Français — pick an island, Jarvis!</p>
     </div>
@@ -191,6 +229,7 @@
 
     <div class="pet-card" id="petCard">
       <div class="pet-hearts" id="petHearts"></div>
+      <div class="theme-decor" id="petThemeDecor">⭐ 🌈 ⭐</div>
       <span class="pet-face" id="petFace" title="Pet">🥚</span>
       <div><span class="pet-bubble" id="petBubble">你好！</span></div>
       <div id="petStage" style="font-weight:900"></div>
@@ -218,7 +257,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.9.0</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 3.0.0</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -462,6 +501,7 @@
     <h2 id="parentTitle">👨‍👩‍👦 家長專區</h2>
     <div id="parentStats"></div>
     <div class="diff-bar" id="speechSpeedBar" style="margin-top:14px"><span id="speechSpeedLabel">🔊 講話速度：</span><button type="button" data-speech-rate="0.7">🐢 慢 0.7×</button><button type="button" data-speech-rate="0.85">🐌 稍慢 0.85×</button><button type="button" data-speech-rate="1">▶️ 正常 1×</button><button type="button" data-speech-rate="1.15">🐇 快 1.15×</button><button type="button" id="speechSpeedPreview">🔊 試聽</button></div>
+    <div class="diff-bar theme-bar" id="themeBar" style="margin-top:14px"><span id="themeLabel">🎨 主題：</span><button type="button" data-theme-choice="boy">👦 男仔</button><button type="button" data-theme-choice="girl">👧 女仔</button><button type="button" data-theme-choice="neutral">🌈 中性</button></div>
     <div class="quiz-actions">
       <button class="danger" id="resetStickersButton" type="button">🎟️ Reset Stickers</button>
       <button class="danger" id="resetQuestionsButton" type="button">🔁 Reset Questions</button>
@@ -473,7 +513,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.9.0";
+const VERSION = "3.0.0";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -723,7 +763,7 @@ const els = {};
 ].forEach(id => els[id] = document.getElementById(id));
 
 function defaultProgress() {
-  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, stickerRing: { chinese: [], english: [], french: [] }, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, miniGames: { plays: 0, best: {} }, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
+  return { uiLang: "zh", difficulty: "medium", speechRate: 1, theme: "neutral", stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, stickerRing: { chinese: [], english: [], french: [] }, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, miniGames: { plays: 0, best: {} }, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
 }
 function loadProgress() {
   try {
@@ -819,6 +859,51 @@ if (speechPreviewBtn) speechPreviewBtn.addEventListener("click", previewSpeechSp
 window.__setSpeechRate = setSpeechRate;
 window.__speechRate = speechRate;
 window.__previewSpeechSpeed = previewSpeechSpeed;
+
+// ===== v3.0.0 themes: boy / girl / neutral =====
+const THEMES = ["boy", "girl", "neutral"];
+const THEME_UI = {
+  label:{zh:"🎨 主題：",en:"🎨 Theme:",fr:"🎨 Thème :"},
+  boy:{zh:"👦 男仔 ⚽🚀🦖",en:"👦 Boy ⚽🚀🦖",fr:"👦 Garçon ⚽🚀🦖"},
+  girl:{zh:"👧 女仔 🦄🌈🌸",en:"👧 Girl 🦄🌈🌸",fr:"👧 Fille 🦄🌈🌸"},
+  neutral:{zh:"🌈 中性 ⭐🍦",en:"🌈 Neutral ⭐🍦",fr:"🌈 Neutre ⭐🍦"}
+};
+const THEME_DECOR = { boy:"⚽ 🚀 🦖", girl:"🦄 🌈 🌸", neutral:"⭐ 🌈 ⭐" };
+const THEME_CELEBRATE = { boy:"🚀🏆⚽", girl:"🦄🏆🌈", neutral:"🏆" };
+function theme() { return THEMES.includes(progress.theme) ? progress.theme : "neutral"; }
+function themeCelebration() { return THEME_CELEBRATE[theme()]; }
+function renderTheme() {
+  setText("themeLabel", THEME_UI.label[uiLang]);
+  document.querySelectorAll("[data-theme-choice]").forEach(b => {
+    b.textContent = THEME_UI[b.dataset.themeChoice][uiLang];
+    b.classList.toggle("active", b.dataset.themeChoice === theme());
+  });
+  setText("themeDecor", THEME_DECOR[theme()]);
+  setText("petThemeDecor", THEME_DECOR[theme()]);
+}
+function applyTheme() {
+  if (document.body && document.body.setAttribute) document.body.setAttribute("data-theme", theme());
+  if (document.body && document.body.dataset) document.body.dataset.theme = theme();
+  renderTheme();
+}
+function setTheme(name) {
+  if (!THEMES.includes(name)) return false;
+  progress.theme = name;
+  applyTheme();
+  saveProgress();
+  return true;
+}
+document.querySelectorAll("[data-theme-choice]").forEach(b =>
+  b.addEventListener("click", () => setTheme(b.dataset.themeChoice)));
+const _applyUiLangV300 = applyUiLang;
+applyUiLang = function () { _applyUiLangV300(); renderTheme(); };
+const _renderParentV300 = renderParent;
+renderParent = function () { _renderParentV300(); renderTheme(); };
+applyTheme();
+window.__setTheme = setTheme;
+window.__theme = theme;
+window.__applyTheme = applyTheme;
+window.__THEMES = THEMES;
 function todayKey() {
   const d = new Date();
   return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
@@ -1142,7 +1227,7 @@ function finishQuiz() {
     bonusText += ringAwardText(currentSubject, ringRes);
     if (checkMissionBonus()) { stickersThisQuiz += 1; bonusText += t("missionBonus"); }
   }
-  els.resultIcon.textContent = gameOver ? "⚽" : "🏆";
+  els.resultIcon.textContent = gameOver ? "💪" : themeCelebration();
   els.resultTitle.textContent = gameOver ? t("gameOverNext").replace(" ➜","") : t("greatWork");
   els.resultMessage.textContent = (gameOver
     ? t("goodTry") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length + "."
@@ -1168,7 +1253,7 @@ function renderParent() {
   });
   els.parentStats.innerHTML = html;
 }
-els.parentButton.addEventListener("click", () => { renderParent(); renderSpeechSpeed(); els.parentModal.classList.remove("hidden"); });
+els.parentButton.addEventListener("click", () => { renderParent(); renderSpeechSpeed(); renderTheme(); els.parentModal.classList.remove("hidden"); });
 els.closeParentButton.addEventListener("click", () => els.parentModal.classList.add("hidden"));
 els.parentModal.addEventListener("click", e => { if (e.target === els.parentModal) els.parentModal.classList.add("hidden"); });
 els.resetStickersButton.addEventListener("click", () => {
@@ -1181,7 +1266,7 @@ els.resetQuestionsButton.addEventListener("click", () => {
 });
 els.resetAllButton.addEventListener("click", () => {
   if (!confirm(t("confirmAll"))) return;
-  const keepUi = uiLang, keepRate = speechRate(); progress = defaultProgress(); progress.uiLang = keepUi; progress.speechRate = keepRate; saveProgress(); renderParent();
+  const keepUi = uiLang, keepRate = speechRate(), keepTheme = theme(); progress = defaultProgress(); progress.uiLang = keepUi; progress.speechRate = keepRate; progress.theme = keepTheme; saveProgress(); renderParent();
 });
 
 
@@ -2662,12 +2747,18 @@ renderHome();
     wrap.innerHTML =
       '<div style="text-align:center;max-width:460px;width:100%">' +
       '<div style="font-size:72px">🦉</div>' +
+      '<div id="landingDecor" style="font-size:26px;letter-spacing:8px">⭐ 🌈 ⭐</div>' +
       '<h1 style="margin:4px 0;font-size:38px;color:#1e3a8a">Learning World</h1>' +
       '<p style="font-weight:700;color:#475569;margin:6px 0 18px">中文 • English • Math • Français<br>' + CT("俾小朋友玩住學嘢嘅網站","A website for kids to learn while playing","Un site pour apprendre en jouant") + '</p>' +
       '<div style="background:rgba(255,255,255,.92);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(30,58,138,.15)">' +
       '<p style="font-weight:800;margin:0 0 4px">' + CT("家長","Parents","Parents") + '</p>' +
       '<p style="color:#64748b;font-weight:600;margin:0 0 12px">' + CT("登入後，進度會跟住小朋友去任何 device。","Sign in so progress follows your child on every device.","Connectez-vous pour que le progrès suive votre enfant partout.") + '</p>' +
       '<input id="landingName" maxlength="20" placeholder="'+CT("小朋友個名","Name of your child","Nom de votre enfant")+'" value="' + (childName || "") + '" style="' + inputCss + '">' +
+      '<p style="font-weight:800;margin:12px 0 4px">' + CT("🎨 主題","🎨 Theme","🎨 Thème") + '</p>' +
+      '<div id="landingTheme" style="margin-bottom:10px">' +
+      '<button data-landing-theme="boy" style="' + btnCss + ';background:#dbeafe">' + CT("👦 男仔","👦 Boy","👦 Garçon") + '</button>' +
+      '<button data-landing-theme="girl" style="' + btnCss + ';background:#fce7f3">' + CT("👧 女仔","👧 Girl","👧 Fille") + '</button>' +
+      '<button data-landing-theme="neutral" style="' + btnCss + ';background:#fef3c7">' + CT("🌈 中性","🌈 Neutral","🌈 Neutre") + '</button></div>' +
       '<button id="landingSignIn" style="' + btnCss + ';background:#2563eb;color:#fff;width:92%;font-size:18px">' + CT("家長用 Google 登入","Parent sign-in with Google","Connexion parent avec Google") + '</button>' +
       '<div style="margin:10px 0;color:#94a3b8;font-weight:800">— ' + CT("或者","or","ou") + ' —</div>' +
       '<button id="landingGuest" style="' + btnCss + ';background:#e5e7eb;width:92%">' + CT("遊客玩（進度只存呢部機）","Play as guest (progress stays on this device)","Jouer comme invité (progrès sur cet appareil)") + '</button>' +
@@ -2686,6 +2777,20 @@ renderHome();
       firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .catch(function (e) { wrap.querySelector("#landingMsg").textContent = "Sign-in failed: " + e.message; });
     };
+    var landingDecorMap = { boy:"⚽ 🚀 🦖", girl:"🦄 🌈 🌸", neutral:"⭐ 🌈 ⭐" };
+    var landingBgMap = { boy:"linear-gradient(160deg,#bae6fd,#dbeafe 55%,#bbf7d0)", girl:"linear-gradient(160deg,#fbcfe8,#fae8ff 55%,#fef3c7)", neutral:"linear-gradient(160deg,#fef3c7,#dbeafe 55%,#dcfce7)" };
+    var markLandingTheme = function () {
+      var cur = window.__theme ? window.__theme() : "neutral";
+      wrap.querySelectorAll("[data-landing-theme]").forEach(function (b) {
+        b.style.outline = b.getAttribute("data-landing-theme") === cur ? "3px solid #17324f" : "";
+      });
+      var d = wrap.querySelector("#landingDecor"); if (d) d.textContent = landingDecorMap[cur] || landingDecorMap.neutral;
+      wrap.style.background = landingBgMap[cur] || landingBgMap.neutral;
+    };
+    wrap.querySelectorAll("[data-landing-theme]").forEach(function (b) {
+      b.onclick = function () { if (window.__setTheme) window.__setTheme(b.getAttribute("data-landing-theme")); markLandingTheme(); };
+    });
+    markLandingTheme();
     wrap.querySelector("#landingGuest").onclick = function () {
       if (!saveLandingName() && !childName) applyName("Friend");
       guestChosen = true;
@@ -2763,6 +2868,11 @@ renderHome();
       '<button data-settings-rate="1" style="' + btnCss + ';background:#dcfce7">' + CT("▶️ 正常 1×","▶️ Normal 1×","▶️ Normal 1×") + "</button>" +
       '<button data-settings-rate="1.15" style="' + btnCss + ';background:#fee2e2">' + CT("🐇 快 1.15×","🐇 Fast 1.15×","🐇 Rapide 1,15×") + "</button>" +
       '<button id="settingsRatePreview" style="' + btnCss + ';background:#fef3c7">' + CT("🔊 試聽","🔊 Preview","🔊 Écouter") + "</button></div>" +
+      "<p>"+CT("🎨 主題：","🎨 Theme:","🎨 Thème :")+"</p>" +
+      "<div>" +
+      '<button data-settings-theme="boy" style="' + btnCss + ';background:#dbeafe">' + CT("👦 男仔 ⚽🚀🦖","👦 Boy ⚽🚀🦖","👦 Garçon ⚽🚀🦖") + "</button>" +
+      '<button data-settings-theme="girl" style="' + btnCss + ';background:#fce7f3">' + CT("👧 女仔 🦄🌈🌸","👧 Girl 🦄🌈🌸","👧 Fille 🦄🌈🌸") + "</button>" +
+      '<button data-settings-theme="neutral" style="' + btnCss + ';background:#fef3c7">' + CT("🌈 中性 ⭐🍦","🌈 Neutral ⭐🍦","🌈 Neutre ⭐🍦") + "</button></div>" +
       "<p>"+CT("重設所有進度（雲端＋呢部機）。","Reset all progress (cloud + this device).","Tout réinitialiser (nuage + cet appareil).")+"</p>" +
       '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ ' + CT("重設進度","Reset progress","Réinitialiser") + '</button>' +
       sectionResetHtml() +
@@ -2777,7 +2887,18 @@ renderHome();
       });
     };
     wrap.querySelectorAll("[data-settings-rate]").forEach(function (b) {
-      b.onclick = function () { if (window.__setSpeechRate) window.__setSpeechRate(b.getAttribute("data-settings-rate")); markRate(); };
+      b.onclick = function () { if (window.__setSpeechRate) window.__setSpeechRate(b.getAttribute("data-settings-rate")); markRate();
+    var markTheme = function () {
+      wrap.querySelectorAll("[data-settings-theme]").forEach(function (b) {
+        var on = window.__theme && b.getAttribute("data-settings-theme") === window.__theme();
+        b.style.outline = on ? "3px solid #17324f" : "";
+        b.style.fontWeight = on ? "900" : "";
+      });
+    };
+    wrap.querySelectorAll("[data-settings-theme]").forEach(function (b) {
+      b.onclick = function () { if (window.__setTheme) window.__setTheme(b.getAttribute("data-settings-theme")); markTheme(); };
+    });
+    markTheme(); };
     });
     var ratePreview = wrap.querySelector("#settingsRatePreview");
     if (ratePreview) ratePreview.onclick = function () { if (window.__previewSpeechSpeed) window.__previewSpeechSpeed(); };
