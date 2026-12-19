@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="jarvis-learning-world-version" content="2.7.0">
-<title>Jarvis Learning World v2.7.1</title>
+<title>Jarvis Learning World v2.7.2</title>
 <!--
   Jarvis Learning World
-  Version 2.7.1 (2026-12-19)
+  Version 2.7.2 (2026-12-19)
   - Virtual pet (choose owl/cat/dragon, grows, feed with stickers) + badge wall (16 badges) (v2.7.0)
   - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
   - Writing: strict scoring — ink outside the template = wrong; 40 exercises per language (v2.6.0)
@@ -186,7 +186,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.7.1</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.7.2</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -426,7 +426,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.7.1";
+const VERSION = "2.7.2";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -504,6 +504,7 @@ window.__setUiLang = setUiLang;
 
 const STORAGE_KEY = "jarvisLearningWorld.v1";
 const QUESTIONS_PER_QUIZ = 10;
+const ITEMS_PER_ROUND = 10; // v2.7.2: every round is 10 questions
 
 function Q(id, q, choices, answer, explain) { return { id, q, choices, answer, explain }; }
 
@@ -1356,7 +1357,7 @@ function startListeningQuiz(lang) {
     items = d.words.filter(w => !seen.has(w[1]) && seen.add(w[1])).map(w =>
       ({ label: w[1], explain: `${w[0]} — ${w[1]} ${w[2]}`, audio: `d202:${w[4]}` }));
   }
-  const picked = shuffle(items).slice(0, 5);
+  const picked = shuffle(items).slice(0, ITEMS_PER_ROUND);
   quizQuestions = picked.map((item, i) => {
     const nChoices = DIFF_CFG[difficulty()].choices;
     let others = items.filter(x => x.label !== item.label);
@@ -1464,8 +1465,8 @@ function startWriting(lang) {
   currentLang = lang; currentSubject = lang; writeSentenceText = "";
   let pool = WRITE_ITEMS[lang];
   if (difficulty() === "easy") pool = pool.filter(x => x.length <= 3);
-  else if (difficulty() === "hard") { const hard = pool.filter(x => x.length >= 2 || "貓狗魚鳥紅藍黃綠".includes(x)); if (hard.length >= 6) pool = hard; }
-  writeItems = shuffle(pool).slice(0, 6);
+  else if (difficulty() === "hard") { const hard = pool.filter(x => x.length >= 2 || "貓狗魚鳥紅藍黃綠".includes(x)); if (hard.length >= ITEMS_PER_ROUND) pool = hard; }
+  writeItems = shuffle(pool).slice(0, ITEMS_PER_ROUND);
   writeIndex = 0;
   show(els.writeScreen);
   renderWriteItem();
@@ -1604,10 +1605,46 @@ const SPEAK_PHRASES = {
   french: { medium: [["Je vais à l'école","I go to school"],["J'aime le chat","I like the cat"],["Merci beaucoup","thank you very much"],["Le soleil est jaune","the sun is yellow"],["Je joue au soccer","I play soccer"]],
             hard: [["Je joue au soccer avec mes amis","I play soccer with my friends"],["Ma maison est près de l'école","My house is near the school"],["Je mange une pomme rouge","I eat a red apple"],["Le chien court dans le parc","The dog runs in the park"]] }
 };
+// v2.7.2: extra speaking items so a 10-question round never repeats
+SPEAK_ITEMS.chinese.push(["朋友","pang4 jau5 — friend"],["老師","lou5 si1 — teacher"],["蘋果","ping4 gwo2 — apple"]);
+SPEAK_ITEMS.english.push(["red","🔴"],["bus","🚌"],["moon","🌙"]);
+SPEAK_ITEMS.french.push(["soleil","☀️ sun (le soleil)"],["pomme","🍎 apple (la pomme)"],["livre","📖 book (le livre)"]);
+SPEAK_PHRASES.chinese.medium.push(
+  ["我喜歡食蘋果","I like eating apples"],["小狗好得意","The puppy is cute"],
+  ["我每日飲水","I drink water every day"],["妹妹唱歌好好聽","My sister sings nicely"],
+  ["我有一個朋友","I have a friend"],["今日天氣好好","The weather is nice today"]);
+SPEAK_PHRASES.chinese.hard.push(
+  ["星期六我和家人去公園玩","On Saturday I go to the park with my family"],
+  ["我每日早上食早餐先返學","I eat breakfast every morning before school"],
+  ["小貓喺花園入面追蝴蝶","The kitten chases butterflies in the garden"],
+  ["老師教我哋唱法文歌","The teacher teaches us French songs"],
+  ["我希望聽日可以去踢足球","I hope I can play soccer tomorrow"],
+  ["爸爸媽媽帶我去圖書館睇書","Mom and dad take me to the library"],
+  ["我畫咗一幅好靚嘅圖畫","I drew a beautiful picture"]);
+SPEAK_PHRASES.english.medium.push(
+  ["I see a rainbow","🌈"],["My dog runs fast","🐶"],["We play at school","🏫"],
+  ["The bird can fly","🐦"],["I drink water","💧"],["Mom cooks rice","🍚"]);
+SPEAK_PHRASES.english.hard.push(
+  ["We go to the park on Saturday","🌳"],["My sister sings a happy song","🎵"],
+  ["I read a book before bed","📖"],["The little cat sleeps under the table","🐱"],
+  ["Winter is cold in Canada","❄️"],["I help my mom in the kitchen","🍳"],
+  ["Our class learns French every day","⚜️"]);
+SPEAK_PHRASES.french.medium.push(
+  ["Je mange une pomme","I eat an apple"],["Le chat est petit","The cat is small"],
+  ["Nous allons au parc","We go to the park"],["J'aime lire un livre","I like reading a book"],
+  ["Le chien court vite","The dog runs fast"],["Il fait beau aujourd'hui","The weather is nice today"]);
+SPEAK_PHRASES.french.hard.push(
+  ["Le samedi je vais au parc avec ma famille","On Saturday I go to the park with my family"],
+  ["Ma sœur chante une belle chanson","My sister sings a beautiful song"],
+  ["Je lis un livre avant de dormir","I read a book before sleeping"],
+  ["En hiver il fait froid au Canada","In winter it is cold in Canada"],
+  ["Notre classe apprend le français","Our class learns French"],
+  ["Le petit oiseau vole dans le ciel","The little bird flies in the sky"],
+  ["Je mange du pain avec du lait","I eat bread with milk"]);
 function startSpeaking(lang) {
   currentLang = lang; currentSubject = lang;
   const pool = difficulty() === "easy" ? SPEAK_ITEMS[lang] : SPEAK_PHRASES[lang][difficulty()];
-  speakItems = shuffle(pool).slice(0, 5);
+  speakItems = shuffle(pool).slice(0, ITEMS_PER_ROUND);
   speakIndex = 0;
   show(els.speakScreen);
   renderSpeakItem();
@@ -1724,6 +1761,49 @@ const SENTENCES = {
     hard: [["Je","joue","au","soccer","avec","mes","amis","le","samedi"],["Ma","maîtresse","lit","une","histoire","chaque","matin"],["En","hiver","nous","portons","des","manteaux","chauds"],["Le","petit","chat","dort","sous","la","table"]]
   }
 };
+// v2.7.2: extra sentences so a 10-question round never repeats
+SENTENCES.chinese.easy.push(
+  ["我","飲","水"],["妹妹","唱歌"],["小貓","瞓覺"],["我","食","蘋果"],
+  ["爸爸","去","公園"],["今日","好","熱"]);
+SENTENCES.chinese.medium.push(
+  ["我","喜歡","食","蘋果"],["小狗","跑得","好快"],["我哋","一齊","去","公園"],
+  ["老師","教","我哋","唱歌"],["妹妹","畫","圖畫"],["我","每日","飲","水"]);
+SENTENCES.chinese.hard.push(
+  ["星期六","我","和","家人","去","公園","玩"],["我","每日","早上","食","早餐","先","返學"],
+  ["老師","教","我哋","唱","法文","歌"],["爸爸","媽媽","帶","我","去","圖書館"],
+  ["我","希望","聽日","可以","去","踢足球"],["小鳥","喺","天上面","飛來飛去"]);
+SENTENCES.english.easy.push(
+  ["I","drink","water"],["The","dog","runs","fast"],["We","play","at","school"],
+  ["I","eat","an","apple"],["The","bird","can","fly"],["Mom","cooks","rice"]);
+SENTENCES.english.medium.push(
+  ["We","go","to","the","park"],["My","sister","sings","a","song"],
+  ["I","read","a","book","at","night"],["The","cat","sleeps","under","the","table"],
+  ["Winter","is","cold","in","Canada"],["I","help","mom","in","the","kitchen"],
+  ["Our","class","learns","French","every","day"]);
+SENTENCES.english.hard.push(
+  ["On","Saturday","we","go","to","the","park","together"],
+  ["My","little","sister","sings","a","happy","song"],
+  ["I","always","read","a","book","before","bed"],
+  ["The","small","bird","flies","high","in","the","sky"],
+  ["In","winter","we","drink","hot","milk","at","home"],
+  ["Our","teacher","tells","us","a","funny","story"],
+  ["I","ride","my","bike","to","the","park"]);
+SENTENCES.french.easy.push(
+  ["Je","bois","de","l'eau"],["Le","chien","court","vite"],["Nous","allons","au","parc"],
+  ["Je","mange","une","pomme"],["L'oiseau","peut","voler"],["Maman","cuisine","du","riz"]);
+SENTENCES.french.medium.push(
+  ["Nous","allons","au","parc","le","samedi"],["Ma","sœur","chante","une","chanson"],
+  ["Je","lis","un","livre","le","soir"],["Le","chat","dort","sous","la","table"],
+  ["En","hiver","il","fait","froid"],["J'aide","maman","dans","la","cuisine"],
+  ["Notre","classe","apprend","le","français"]);
+SENTENCES.french.hard.push(
+  ["Le","samedi","je","vais","au","parc","avec","ma","famille"],
+  ["Ma","petite","sœur","chante","une","belle","chanson"],
+  ["Je","lis","toujours","un","livre","avant","de","dormir"],
+  ["Le","petit","oiseau","vole","haut","dans","le","ciel"],
+  ["En","hiver","nous","buvons","du","lait","chaud"],
+  ["Notre","maîtresse","raconte","une","histoire","drôle"],
+  ["Je","vais","au","parc","avec","mon","vélo"]);
 function sentenceText(lang, tiles) { return tiles.join(lang === "chinese" ? "" : " "); }
 function speakSentenceText(text, lang) {
   try {
@@ -1735,7 +1815,7 @@ function speakSentenceText(text, lang) {
 let sentenceItems = [], sentenceIndex = 0, sentencePlaced = [], sentenceBankTiles = [];
 function startSentenceListen(lang) {
   currentLang = lang; currentSubject = lang;
-  sentenceItems = shuffle(SENTENCES[lang][difficulty()]).slice(0, 4);
+  sentenceItems = shuffle(SENTENCES[lang][difficulty()]).slice(0, ITEMS_PER_ROUND);
   sentenceIndex = 0;
   show(els.sentenceScreen);
   renderSentenceItem();
