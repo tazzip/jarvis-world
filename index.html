@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="jarvis-learning-world-version" content="2.7.0">
-<title>Jarvis Learning World v2.7.0</title>
+<title>Jarvis Learning World v2.7.1</title>
 <!--
   Jarvis Learning World
-  Version 2.7.0 (2026-12-18)
+  Version 2.7.1 (2026-12-19)
   - Virtual pet (choose owl/cat/dragon, grows, feed with stickers) + badge wall (16 badges) (v2.7.0)
   - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
   - Writing: strict scoring — ink outside the template = wrong; 40 exercises per language (v2.6.0)
@@ -186,7 +186,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.7.0</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.7.1</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -414,6 +414,7 @@
   <div class="modal">
     <h2 id="parentTitle">👨‍👩‍👦 家長專區</h2>
     <div id="parentStats"></div>
+    <div class="diff-bar" id="speechSpeedBar" style="margin-top:14px"><span id="speechSpeedLabel">🔊 講話速度：</span><button type="button" data-speech-rate="0.7">🐢 慢 0.7×</button><button type="button" data-speech-rate="0.85">🐌 稍慢 0.85×</button><button type="button" data-speech-rate="1">▶️ 正常 1×</button><button type="button" data-speech-rate="1.15">🐇 快 1.15×</button><button type="button" id="speechSpeedPreview">🔊 試聽</button></div>
     <div class="quiz-actions">
       <button class="danger" id="resetStickersButton" type="button">🎟️ Reset Stickers</button>
       <button class="danger" id="resetQuestionsButton" type="button">🔁 Reset Questions</button>
@@ -425,7 +426,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.7.0";
+const VERSION = "2.7.1";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -473,6 +474,7 @@ function applyUiLang() {
   setText("parentTitle", t("parent")); setText("resetStickersButton", t("resetStickers"));
   setText("resetQuestionsButton", t("resetQuestions")); setText("resetAllButton", t("resetAll")); setText("closeParentButton", t("close"));
   if (typeof renderDifficulty === "function") renderDifficulty();
+  if (typeof renderSpeechSpeed === "function") renderSpeechSpeed();
   setText("sentenceListenButton", {zh:"🔊 聽句子",en:"🔊 Listen to the sentence",fr:"🔊 Écouter la phrase"}[uiLang]);
   setText("sentenceClearButton", t("clear"));
   setText("sentenceCheckButton", t("check"));
@@ -673,7 +675,7 @@ const els = {};
 ].forEach(id => els[id] = document.getElementById(id));
 
 function defaultProgress() {
-  return { uiLang: "zh", difficulty: "medium", stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
+  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
 }
 function loadProgress() {
   try {
@@ -719,6 +721,56 @@ function setDifficulty(diff) {
 document.querySelectorAll("[data-diff]").forEach(b => b.addEventListener("click", () => setDifficulty(b.dataset.diff)));
 window.__setDifficulty = setDifficulty;
 window.__renderDifficulty = renderDifficulty;
+// ===== v2.7.1 speech speed setup (in Settings) =====
+const SPEECH_RATES = [0.7, 0.85, 1, 1.15];
+const SPEECH_UI = {
+  label:{zh:"🔊 講話速度：",en:"🔊 Speaking speed:",fr:"🔊 Vitesse de la voix :"},
+  "0.7":{zh:"🐢 慢 0.7×",en:"🐢 Slow 0.7×",fr:"🐢 Lent 0,7×"},
+  "0.85":{zh:"🐌 稍慢 0.85×",en:"🐌 Slower 0.85×",fr:"🐌 Un peu lent 0,85×"},
+  "1":{zh:"▶️ 正常 1×",en:"▶️ Normal 1×",fr:"▶️ Normal 1×"},
+  "1.15":{zh:"🐇 快 1.15×",en:"🐇 Fast 1.15×",fr:"🐇 Rapide 1,15×"},
+  preview:{zh:"🔊 試聽",en:"🔊 Preview",fr:"🔊 Écouter"}
+};
+function speechRate() { return SPEECH_RATES.includes(progress.speechRate) ? progress.speechRate : 1; }
+function renderSpeechSpeed() {
+  setText("speechSpeedLabel", SPEECH_UI.label[uiLang]);
+  setText("speechSpeedPreview", SPEECH_UI.preview[uiLang]);
+  document.querySelectorAll("[data-speech-rate]").forEach(b => {
+    b.textContent = SPEECH_UI[b.dataset.speechRate][uiLang];
+    b.classList.toggle("active", Number(b.dataset.speechRate) === speechRate());
+  });
+}
+function previewSpeechSpeed() {
+  const samples = { zh:["你好，我哋一齊學嘢啦！","yue-Hant-HK"],
+                    en:["Hello, let us learn together!","en-CA"],
+                    fr:["Bonjour, apprenons ensemble!","fr-CA"] };
+  try {
+    const u = new SpeechSynthesisUtterance(samples[uiLang][0]);
+    u.lang = samples[uiLang][1]; u.rate = 0.85 * speechRate();
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function setSpeechRate(rate, preview) {
+  rate = Number(rate);
+  if (!SPEECH_RATES.includes(rate)) return;
+  progress.speechRate = rate;
+  renderSpeechSpeed();
+  saveProgress();
+  if (preview !== false) previewSpeechSpeed();
+}
+function playClip(src) {
+  const a = new Audio(src);
+  a.playbackRate = speechRate();
+  const p = a.play(); if (p && p.catch) p.catch(() => {});
+  return a;
+}
+document.querySelectorAll("[data-speech-rate]").forEach(b =>
+  b.addEventListener("click", () => setSpeechRate(b.dataset.speechRate)));
+const speechPreviewBtn = document.getElementById("speechSpeedPreview");
+if (speechPreviewBtn) speechPreviewBtn.addEventListener("click", previewSpeechSpeed);
+window.__setSpeechRate = setSpeechRate;
+window.__speechRate = speechRate;
+window.__previewSpeechSpeed = previewSpeechSpeed;
 function todayKey() {
   const d = new Date();
   return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
@@ -839,7 +891,7 @@ function openSubject(key) {
   ).join("");
   els.learnGrid.querySelectorAll("[data-char]").forEach(card => card.addEventListener("click", () => {
     const src = CHINESE_AUDIO[card.dataset.char];
-    if (src) { const a = new Audio(src); a.play().catch(() => {}); }
+    if (src) playClip(src);
   }));
   show(els.learnScreen);
 }
@@ -873,7 +925,7 @@ function renderQuestion() {
   els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   if (q.audio || q.audioSrc) {
     els.questionText.innerHTML = q.q + '<br><button class="listen-btn" id="listenButton" type="button">' + t("listenAgain") + '</button>';
-    const playQ = () => { if (q.audioSrc) { const a = new Audio(q.audioSrc); a.play().catch(() => {}); } else playDictationAudio(q.audio); };
+    const playQ = () => { if (q.audioSrc) playClip(q.audioSrc); else playDictationAudio(q.audio); };
     document.getElementById("listenButton").addEventListener("click", playQ);
     playQ();
   } else {
@@ -1020,7 +1072,7 @@ function renderParent() {
   });
   els.parentStats.innerHTML = html;
 }
-els.parentButton.addEventListener("click", () => { renderParent(); els.parentModal.classList.remove("hidden"); });
+els.parentButton.addEventListener("click", () => { renderParent(); renderSpeechSpeed(); els.parentModal.classList.remove("hidden"); });
 els.closeParentButton.addEventListener("click", () => els.parentModal.classList.add("hidden"));
 els.parentModal.addEventListener("click", e => { if (e.target === els.parentModal) els.parentModal.classList.add("hidden"); });
 els.resetStickersButton.addEventListener("click", () => {
@@ -1033,7 +1085,7 @@ els.resetQuestionsButton.addEventListener("click", () => {
 });
 els.resetAllButton.addEventListener("click", () => {
   if (!confirm(t("confirmAll"))) return;
-  const keepUi = uiLang; progress = defaultProgress(); progress.uiLang = keepUi; saveProgress(); renderParent();
+  const keepUi = uiLang, keepRate = speechRate(); progress = defaultProgress(); progress.uiLang = keepUi; progress.speechRate = keepRate; saveProgress(); renderParent();
 });
 
 
@@ -1043,8 +1095,7 @@ let dictationPlayer = null;
 function playDictationAudio(key) {
   try {
     if (dictationPlayer) { dictationPlayer.pause(); }
-    dictationPlayer = new Audio(DICTATION_AUDIO[key]);
-    dictationPlayer.play();
+    dictationPlayer = playClip(DICTATION_AUDIO[key]);
   } catch (e) {}
 }
 let reviewMode = "school";
@@ -1237,7 +1288,7 @@ function openChineseLearn() {
   ).join("");
   els.learnGrid.querySelectorAll("[data-char]").forEach(card => card.addEventListener("click", () => {
     const src = CHINESE_AUDIO[card.dataset.char];
-    if (src) { const a = new Audio(src); a.play().catch(() => {}); }
+    if (src) playClip(src);
   }));
   show(els.learnScreen);
 }
@@ -1447,7 +1498,7 @@ function writePronunciationAudio() {
   const target = writeItems[writeIndex];
   if (!target) return;
   if (currentLang === "chinese" && CHINESE_AUDIO[target]) {
-    const a = new Audio(CHINESE_AUDIO[target]); a.play().catch(() => {}); return;
+    playClip(CHINESE_AUDIO[target]); return;
   }
   if (currentLang === "english") {
     const d = DICTATIONS.find(x => x.n === 202);
@@ -1467,7 +1518,7 @@ function writePronunciationAudio() {
   }
   try {
     const u = new SpeechSynthesisUtterance(target);
-    u.lang = LANG_INFO[currentLang].recLang; u.rate = 0.85;
+    u.lang = LANG_INFO[currentLang].recLang; u.rate = 0.85 * speechRate();
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1532,7 +1583,7 @@ let speakItems = [], speakIndex = 0, speakRecorder = null, speakChunks = [], spe
 function speakModelAudio() {
   const [target] = speakItems[speakIndex];
   if (currentLang === "chinese" && CHINESE_AUDIO[target]) {
-    const a = new Audio(CHINESE_AUDIO[target]); a.play().catch(() => {}); return;
+    playClip(CHINESE_AUDIO[target]); return;
   }
   if (currentLang === "english") {
     const d = DICTATIONS.find(x => x.n === 202);
@@ -1541,7 +1592,7 @@ function speakModelAudio() {
   }
   try {
     const u = new SpeechSynthesisUtterance(target);
-    u.lang = LANG_INFO[currentLang].recLang; u.rate = 0.85;
+    u.lang = LANG_INFO[currentLang].recLang; u.rate = 0.85 * speechRate();
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1677,7 +1728,7 @@ function sentenceText(lang, tiles) { return tiles.join(lang === "chinese" ? "" :
 function speakSentenceText(text, lang) {
   try {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = LANG_INFO[lang].recLang; u.rate = 0.82;
+    u.lang = LANG_INFO[lang].recLang; u.rate = 0.82 * speechRate();
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -2205,12 +2256,32 @@ renderHome();
       "<div><button onclick=\"window.__setDifficulty('easy')\" style='" + btnCss + ";background:#dcfce7'>" + CT("🌱 簡單","🌱 Easy","🌱 Facile") + "</button>" +
       "<button onclick=\"window.__setDifficulty('medium')\" style='" + btnCss + ";background:#fef3c7'>" + CT("⭐ 中等","⭐ Medium","⭐ Moyen") + "</button>" +
       "<button onclick=\"window.__setDifficulty('hard')\" style='" + btnCss + ";background:#fee2e2'>" + CT("🔥 挑戰","🔥 Hard","🔥 Difficile") + "</button></div>" +
+      "<p>"+CT("🔊 講話速度：","🔊 Speaking speed:","🔊 Vitesse de la voix :")+"</p>" +
+      "<div>" +
+      '<button data-settings-rate="0.7" style="' + btnCss + ';background:#dbeafe">' + CT("🐢 慢 0.7×","🐢 Slow 0.7×","🐢 Lent 0,7×") + "</button>" +
+      '<button data-settings-rate="0.85" style="' + btnCss + ';background:#e0e7ff">' + CT("🐌 稍慢 0.85×","🐌 Slower 0.85×","🐌 Un peu lent 0,85×") + "</button>" +
+      '<button data-settings-rate="1" style="' + btnCss + ';background:#dcfce7">' + CT("▶️ 正常 1×","▶️ Normal 1×","▶️ Normal 1×") + "</button>" +
+      '<button data-settings-rate="1.15" style="' + btnCss + ';background:#fee2e2">' + CT("🐇 快 1.15×","🐇 Fast 1.15×","🐇 Rapide 1,15×") + "</button>" +
+      '<button id="settingsRatePreview" style="' + btnCss + ';background:#fef3c7">' + CT("🔊 試聽","🔊 Preview","🔊 Écouter") + "</button></div>" +
       "<p>"+CT("重設所有進度（雲端＋呢部機）。","Reset all progress (cloud + this device).","Tout réinitialiser (nuage + cet appareil).")+"</p>" +
       '<button id="settingsReset" style="' + btnCss + ';background:#dc2626;color:#fff">🗑️ ' + CT("重設進度","Reset progress","Réinitialiser") + '</button>' +
       sectionResetHtml() +
       "<div id='settingsExtraButtons'></div>" +
       "<div><button id='settingsClose' style='" + btnCss + ";background:#e5e7eb'>"+CT("關閉","Close","Fermer")+"</button></div>");
     bindSectionResets(wrap);
+    var markRate = function () {
+      wrap.querySelectorAll("[data-settings-rate]").forEach(function (b) {
+        var on = window.__speechRate && Number(b.getAttribute("data-settings-rate")) === window.__speechRate();
+        b.style.outline = on ? "3px solid #7c3aed" : "";
+        b.style.fontWeight = on ? "900" : "";
+      });
+    };
+    wrap.querySelectorAll("[data-settings-rate]").forEach(function (b) {
+      b.onclick = function () { if (window.__setSpeechRate) window.__setSpeechRate(b.getAttribute("data-settings-rate")); markRate(); };
+    });
+    var ratePreview = wrap.querySelector("#settingsRatePreview");
+    if (ratePreview) ratePreview.onclick = function () { if (window.__previewSpeechSpeed) window.__previewSpeechSpeed(); };
+    markRate();
     var extra = wrap.querySelector("#settingsExtraButtons");
     movedButtons.forEach(function (b) { b.style.display = ""; b.style.margin = "4px"; extra.appendChild(b); });
     wrap.querySelector("#settingsSaveName").onclick = function () {
