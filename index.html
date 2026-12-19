@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.7.0">
-<title>Jarvis Learning World v2.7.2</title>
+<meta name="jarvis-learning-world-version" content="2.8.0">
+<title>Jarvis Learning World v2.8.0</title>
 <!--
   Jarvis Learning World
-  Version 2.7.2 (2026-12-19)
+  Version 2.8.0 (2026-12-19)
   - Virtual pet (choose owl/cat/dragon, grows, feed with stickers) + badge wall (16 badges) (v2.7.0)
   - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
   - Writing: strict scoring — ink outside the template = wrong; 40 exercises per language (v2.6.0)
@@ -17,10 +17,13 @@
   - 聽寫讀講 Listening/Writing/Reading/Speaking sections for Chinese, English, French
   - Writing: touchscreen tracing with coverage scoring; Speaking: mic speech recognition with lenient scoring
   - Four subjects: Chinese, English, Math, French
+  - Sticker rule (v2.8.0): +1 sticker only after completing 4 different sections
+    in one language (any 4 of listen/read/write/speak/sentence); correct answers
+    give stars, wrong answers/hints deduct nothing; daily mission +1 sticker
   - Shared sticker wallet; every 10 stickers shows an ice cream
   - Answered questions do not repeat until reset (refill only if pool runs low)
   - Replaying a completed subject earns/loses no stickers
-  - Daily mission: finish all 4 subjects in one day for +5 stickers
+  - Daily mission: finish all 4 subjects in one day for +1 sticker
   - Homepage redesign: hero banner, subject islands with progress bars, next-ice-cream meter
   - Chinese deepened to 40 questions (measure words, antonyms, sentences, radicals)
   - New-content subjects earn stickers again; daily-mission bonus no longer consumed by a replay
@@ -163,6 +166,10 @@
       <span id="iceMeterText">🍦 Next ice cream: 0/10 stickers</span>
       <div class="meter-track"><div class="meter-fill" id="iceMeterFill" style="width:0%"></div></div>
     </div>
+    <div class="mission" id="stickerRingCard">
+      <strong id="stickerRingTitle">🎟️ 貼紙挑戰</strong>
+      <div id="stickerRingText" style="font-weight:900;margin-top:6px"></div>
+    </div>
 
     <div class="pet-card" id="petCard">
       <div class="pet-hearts" id="petHearts"></div>
@@ -178,7 +185,7 @@
       <div class="pet-choose" id="petChoose"></div>
     </div>
     <div class="mission">
-      <strong id="missionTitle">🎯 每日任務：今日完成四科 = +5 貼紙！</strong>
+      <strong id="missionTitle">🎯 每日任務：今日完成四科 = +1 貼紙！</strong>
       <div class="dots" id="missionDots">⬜ ⬜ ⬜ ⬜</div>
       <div id="missionText">中文 • English • Math • Français</div>
     </div>
@@ -186,7 +193,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.7.2</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.8.0</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -426,14 +433,14 @@
 
 <script>
 "use strict";
-const VERSION = "2.7.2";
+const VERSION = "2.8.0";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
 const UI_STRINGS = {
-zh:{morning:"早晨，Jarvis！☀️",afternoon:"午安，Jarvis！🌤️",evening:"晚安，Jarvis！🌙",pick:" 揀一個小島嚟學嘢！",nextIce:"🍦 下一杯雪糕：",earnedIce:" — 啱啱賺到一杯！",sticker:"貼紙",stickers:"貼紙",stars:"星星",mission:"🎯 每日任務：今日完成四科 = +5 貼紙！",missionDone:"🎉 每日任務完成！賺到 +5 貼紙！",footer:"為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機",parent:"👨‍👩‍👦 家長專區",playMath:"▶ 玩 Math Goal ＋－×÷",completedPractice:"✓ 已完成 — 練習模式",newQuestions:"🆕 新題目 — 可以賺貼紙！",start:"▶ 開始",answered:"已答",learnHint:"👀 睇吓啲卡，再做測驗！",startQuiz:"▶ 開始測驗",back:"⬅ 返回",home:"🏠 主頁",choose:"揀一個！",chooseName:"揀一個，Jarvis！",reviewTitle:"📚 學校溫習",reviewHint:"揀一課，學啲字，再做測驗！",dictationHint:"👀👂 撳卡聽發音，再做測驗！",langHint:"聽寫讀講",learnFirst:"先睇卡",tapCantonese:"🔊 撳嚟聽廣東話",tapHear:"🔊 撳嚟聽",practiceOnly:"（練習模式 — 冇貼紙）",question:"第",of:"題，共",listenAgain:"🔊 再聽一次",hint:"💡 提示",hintCost:"💡 提示（-1 貼紙）",correct:"🎉 答啱！",practiceNoChange:"練習模式：貼紙唔變。",seeResult:"睇結果 🏆",next:"下一題 ➜",tryAgain:"再試吓！仲有一次機會。🎟️ ",practiceOnlyShort:"練習模式。",gameOver:"遊戲結束！答案係：",gameOverPenalty:"-1 + 遊戲結束扣 -3 = -4 貼紙",gameOverNext:"遊戲結束 ➜",hintGone:"💡 已經刪走一個錯答案！",greatWork:"做得好，Jarvis！",goodTry:"好努力！你做到第",finished:"你完成咗",missionBonus:" 🎯 每日任務完成：+5 貼紙！",missionPractice:" 🎯 每日任務完成，但呢次係練習模式 — 冇獎勵貼紙。",firstTry:"第一次就啱",thisQuiz:"今次測驗",total:"總數",playAgain:"再玩一次",resetStickers:"🎟️ 重設貼紙",resetQuestions:"🔁 重設題目",resetAll:"重設全部進度",close:"關閉",confirmStickers:"將貼紙重設為 0？星星同進度會保留。",confirmQuestions:"俾全部題目再出現？貼紙、星星同進度會保留。",confirmAll:"重設全部進度？貼紙、星星同完成記錄會清除。",dictationsDone:"課已完成 — 繼續加油！",numbers:"數字",learnQuiz:"▶ 學字 + 測驗",listenRepeat:"聽吓跟住讀！",startSoundQuiz:"🎤 開始聲音測驗（10 題）",startReviewQuiz:"▶ 開始溫習測驗（10 題）",backDictations:"⬅ 課程列表",schoolReview:"學校溫習",whichWord:"👂 聽吓！你聽到邊個字？",whichSound:"— 你聽到邊個聲音？",howSayFrench:"— 法文點講？",whichMissing:"— 欠咗邊個聲音？",done:"已完成",clear:"🧹 清除重寫",check:"✅ 檢查",nextItem:"下一個 ➜",finish:"完成 🏆",writeHint:"用手指跟住淡色字描，唔好寫出範圍外！",greatTracing:"🎉 描得好！",alreadyDone:"練習模式 — 之前已經完成。",traceWhole:"✏️ 描晒成個字先啦。",traceSlowly:"💪 差唔多！慢慢跟住淡色字描多一次。",traceOutside:"❌ 寫出咗範圍外！清除重寫，淨係描淡色字入面。",listenFirst:"🔊 先聽一次",listenPron:"🔊 聽讀音",record:"🎤 開始講",playVoice:"▶ 播返我把聲",speakHintSuffix:" — 先聽一次，再撳 🎤 講出嚟",greatSpeaking:"🎉 講得好！",speakTry:"💪 再試一次。",heard:"我聽到：",allowMic:"🎤 請允許用咪高峰，家長幫手撳 Allow。",recordingNoScore:"🎤 錄緊… 講啦！（呢部機評唔到分，播返自己把聲對比吓。）",listening:"🎤 聽緊，講啦！",micProblem:"（咪高峰或者網絡有問題 — 檢查權限再試。）",recordAgain:"🎤 再講一次",listeningQuiz:"聽力測驗",whichHear:"👂 聽吓，邊個啱？"},
-en:{morning:"Good morning, Jarvis! ☀️",afternoon:"Good afternoon, Jarvis! 🌤️",evening:"Good evening, Jarvis! 🌙",pick:" Pick an island to learn!",nextIce:"🍦 Next ice cream: ",earnedIce:" — you just earned one!",sticker:"sticker",stickers:"stickers",stars:"stars",mission:"🎯 Daily Mission: finish all 4 subjects today = +5 stickers!",missionDone:"🎉 Daily mission complete! +5 stickers earned!",footer:"Made for Jarvis • No timer • No ads • Progress stays on this device",parent:"👨‍👩‍👦 For Grown-Ups",playMath:"▶ Play Math Goal ＋－×÷",completedPractice:"✓ Completed — practice only",newQuestions:"🆕 New questions — earn stickers!",start:"▶ Start",answered:"answered",learnHint:"👀 Look at the cards, then try the quiz!",startQuiz:"▶ Start Quiz",back:"⬅ Back",home:"🏠 Home",choose:"Choose one!",chooseName:"Choose one, Jarvis!",reviewTitle:"📚 School Review",reviewHint:"Pick a lesson, learn the words, then quiz!",dictationHint:"👀👂 Tap a card to hear it, then try the quiz!",langHint:"Listening • Writing • Reading • Speaking",learnFirst:"Learn First",tapCantonese:"🔊 Tap to hear Cantonese",tapHear:"🔊 Tap to hear",practiceOnly:"(Practice only — no stickers)",question:"Question",of:"of",listenAgain:"🔊 Listen again",hint:"💡 Hint",hintCost:"💡 Hint (-1 sticker)",correct:"🎉 Correct!",practiceNoChange:"Practice only: stickers do not change.",seeResult:"See Result 🏆",next:"Next ➜",tryAgain:"Try again! One chance left. 🎟️ ",practiceOnlyShort:"Practice only.",gameOver:"Game over! The answer is: ",gameOverPenalty:"-1 + Game Over penalty -3 = -4 stickers",gameOverNext:"Game Over ➜",hintGone:"💡 One wrong answer is gone!",greatWork:"Great work, Jarvis!",goodTry:"Good try! You reached question",finished:"You finished",missionBonus:" 🎯 Daily mission complete: +5 stickers!",missionPractice:" 🎯 Daily mission done, but this was practice only — no bonus stickers.",firstTry:"first try",thisQuiz:"this quiz",total:"Total",playAgain:"Play Again",resetStickers:"🎟️ Reset Stickers",resetQuestions:"🔁 Reset Questions",resetAll:"Reset All Progress",close:"Close",confirmStickers:"Reset stickers to 0? Stars and progress will stay.",confirmQuestions:"Let all questions appear again? Stickers, stars and progress will stay.",confirmAll:"Reset ALL progress? Stickers, stars and completed subjects will be cleared.",dictationsDone:"lessons done — keep going!",numbers:"Numbers",learnQuiz:"▶ Learn + Quiz",listenRepeat:"listen & repeat!",startSoundQuiz:"🎤 Start Sound Quiz (10 questions)",startReviewQuiz:"▶ Start Review Quiz (10 questions)",backDictations:"⬅ Lessons",schoolReview:"School Review",whichWord:"👂 Listen! Which word do you hear?",whichSound:"— Which sound do you hear?",howSayFrench:"— How do you say it in French?",whichMissing:"— Which sound is missing?",done:"done",clear:"🧹 Clear",check:"✅ Check",nextItem:"Next ➜",finish:"Finish 🏆",writeHint:"Trace the light letters with your finger — stay inside!",greatTracing:"🎉 Great tracing!",alreadyDone:"Practice only — already done before.",traceWhole:"✏️ Trace the whole letter first!",traceSlowly:"💪 Nearly! Follow the light letters slowly.",traceOutside:"❌ Outside the lines! Clear and trace only inside the light letters.",listenFirst:"🔊 Listen first",listenPron:"🔊 Listen",record:"🎤 Record",playVoice:"▶ Play my voice",speakHintSuffix:" — listen first, then tap 🎤 and say it",greatSpeaking:"🎉 Great speaking!",speakTry:"💪 Try again!",heard:"I heard: ",allowMic:"🎤 Please allow the microphone (grown-up: tap Allow).",recordingNoScore:"🎤 Recording… speak! (This device cannot score speaking — listen to your voice and compare.)",listening:"🎤 Listening… speak!",micProblem:"(Mic or network problem — check permission and try again.)",recordAgain:"🎤 Record again",listeningQuiz:"Listening Quiz",whichHear:"👂 Listen! Which one do you hear?"},
-fr:{morning:"Bonjour, Jarvis! ☀️",afternoon:"Bon après-midi, Jarvis! 🌤️",evening:"Bonsoir, Jarvis! 🌙",pick:" Choisis une île pour apprendre!",nextIce:"🍦 Prochaine crème glacée : ",earnedIce:" — tu viens d'en gagner une!",sticker:"autocollant",stickers:"autocollants",stars:"étoiles",mission:"🎯 Mission du jour : termine les 4 matières aujourd'hui = +5 autocollants!",missionDone:"🎉 Mission du jour terminée! +5 autocollants!",footer:"Fait pour Jarvis • Sans minuteur • Sans pub • Progrès sur cet appareil",parent:"👨‍👩‍👦 Pour les parents",playMath:"▶ Jouer à Math Goal ＋－×÷",completedPractice:"✓ Terminé — pratique seulement",newQuestions:"🆕 Nouvelles questions — gagne des autocollants!",start:"▶ Commencer",answered:"répondues",learnHint:"👀 Regarde les cartes, puis fais le quiz!",startQuiz:"▶ Commencer le quiz",back:"⬅ Retour",home:"🏠 Accueil",choose:"Choisis-en un!",chooseName:"Choisis, Jarvis!",reviewTitle:"📚 Révision scolaire",reviewHint:"Choisis une leçon, apprends les mots, puis quiz!",dictationHint:"👀👂 Touche une carte pour l'entendre, puis fais le quiz!",langHint:"Écouter • Écrire • Lire • Parler",learnFirst:"D'abord les cartes",tapCantonese:"🔊 Touche pour entendre le cantonais",tapHear:"🔊 Touche pour entendre",practiceOnly:"(Pratique seulement — pas d'autocollants)",question:"Question",of:"sur",listenAgain:"🔊 Réécouter",hint:"💡 Indice",hintCost:"💡 Indice (-1 autocollant)",correct:"🎉 Bravo, c'est juste!",practiceNoChange:"Pratique seulement : les autocollants ne changent pas.",seeResult:"Voir le résultat 🏆",next:"Suivant ➜",tryAgain:"Réessaie! Il te reste une chance. 🎟️ ",practiceOnlyShort:"Pratique seulement.",gameOver:"Partie terminée! La réponse est : ",gameOverPenalty:"-1 + pénalité -3 = -4 autocollants",gameOverNext:"Partie terminée ➜",hintGone:"💡 Une mauvaise réponse a disparu!",greatWork:"Beau travail, Jarvis!",goodTry:"Bon essai! Tu es arrivé à la question",finished:"Tu as terminé",missionBonus:" 🎯 Mission du jour terminée : +5 autocollants!",missionPractice:" 🎯 Mission terminée, mais c'était de la pratique — pas de bonus.",firstTry:"du premier coup",thisQuiz:"ce quiz",total:"Total",playAgain:"Rejouer",resetStickers:"🎟️ Réinitialiser les autocollants",resetQuestions:"🔁 Réinitialiser les questions",resetAll:"Tout réinitialiser",close:"Fermer",confirmStickers:"Remettre les autocollants à 0? Les étoiles et le progrès restent.",confirmQuestions:"Faire réapparaître toutes les questions? Autocollants, étoiles et progrès restent.",confirmAll:"Tout réinitialiser? Autocollants, étoiles et matières terminées seront effacés.",dictationsDone:"leçons terminées — continue!",numbers:"Nombres",learnQuiz:"▶ Apprendre + Quiz",listenRepeat:"écoute et répète!",startSoundQuiz:"🎤 Quiz des sons (10 questions)",startReviewQuiz:"▶ Quiz de révision (10 questions)",backDictations:"⬅ Leçons",schoolReview:"Révision scolaire",whichWord:"👂 Écoute! Quel mot entends-tu?",whichSound:"— Quel son entends-tu?",howSayFrench:"— Comment dit-on en français?",whichMissing:"— Quel son manque-t-il?",done:"terminés",clear:"🧹 Effacer",check:"✅ Vérifier",nextItem:"Suivant ➜",finish:"Terminer 🏆",writeHint:"Trace les lettres pâles avec ton doigt — reste dedans !",greatTracing:"🎉 Beau tracé!",alreadyDone:"Pratique seulement — déjà fait.",traceWhole:"✏️ Trace toute la lettre d'abord!",traceSlowly:"💪 Presque! Suis lentement les lettres pâles.",traceOutside:"❌ Hors des lignes ! Efface et trace seulement dans les lettres pâles.",listenFirst:"🔊 Écouter d'abord",listenPron:"🔊 Écouter",record:"🎤 Enregistrer",playVoice:"▶ Écouter ma voix",speakHintSuffix:" — écoute d'abord, puis touche 🎤 et dis-le",greatSpeaking:"🎉 Très bien dit!",speakTry:"💪 Réessaie!",heard:"J'ai entendu : ",allowMic:"🎤 Permets le microphone (parent : touche Allow).",recordingNoScore:"🎤 Enregistrement… parle! (Cet appareil ne peut pas noter — écoute ta voix et compare.)",listening:"🎤 J'écoute… parle!",micProblem:"(Problème de micro ou de réseau — vérifie la permission et réessaie.)",recordAgain:"🎤 Réenregistrer",listeningQuiz:"Quiz d'écoute",whichHear:"👂 Écoute! Lequel entends-tu?"}
+zh:{morning:"早晨，Jarvis！☀️",afternoon:"午安，Jarvis！🌤️",evening:"晚安，Jarvis！🌙",pick:" 揀一個小島嚟學嘢！",nextIce:"🍦 下一杯雪糕：",earnedIce:" — 啱啱賺到一杯！",sticker:"貼紙",stickers:"貼紙",stars:"星星",mission:"🎯 每日任務：今日完成四科 = +1 貼紙！",missionDone:"🎉 每日任務完成！賺到 +1 貼紙！",footer:"為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機",parent:"👨‍👩‍👦 家長專區",playMath:"▶ 玩 Math Goal ＋－×÷",completedPractice:"✓ 已完成 — 練習模式",newQuestions:"🆕 新題目！",start:"▶ 開始",answered:"已答",learnHint:"👀 睇吓啲卡，再做測驗！",startQuiz:"▶ 開始測驗",back:"⬅ 返回",home:"🏠 主頁",choose:"揀一個！",chooseName:"揀一個，Jarvis！",reviewTitle:"📚 學校溫習",reviewHint:"揀一課，學啲字，再做測驗！",dictationHint:"👀👂 撳卡聽發音，再做測驗！",langHint:"聽寫讀講",learnFirst:"先睇卡",tapCantonese:"🔊 撳嚟聽廣東話",tapHear:"🔊 撳嚟聽",practiceOnly:"（練習模式 — 冇貼紙）",question:"第",of:"題，共",listenAgain:"🔊 再聽一次",hint:"💡 提示",hintCost:"💡 提示",correct:"🎉 答啱！",practiceNoChange:"完成 4 個唔同 section 先有貼紙。",seeResult:"睇結果 🏆",next:"下一題 ➜",tryAgain:"再試吓！仲有一次機會。🎟️ ",practiceOnlyShort:"練習模式。",gameOver:"遊戲結束！答案係：",gameOverPenalty:"唔扣貼紙，再接再厲！",gameOverNext:"遊戲結束 ➜",hintGone:"💡 已經刪走一個錯答案！",greatWork:"做得好，Jarvis！",goodTry:"好努力！你做到第",finished:"你完成咗",missionBonus:" 🎯 每日任務完成：+1 貼紙！",missionPractice:" 🎯 每日任務完成，但呢次係練習模式 — 冇獎勵貼紙。",firstTry:"第一次就啱",thisQuiz:"今次測驗",total:"總數",playAgain:"再玩一次",resetStickers:"🎟️ 重設貼紙",resetQuestions:"🔁 重設題目",resetAll:"重設全部進度",close:"關閉",confirmStickers:"將貼紙重設為 0？星星同進度會保留。",confirmQuestions:"俾全部題目再出現？貼紙、星星同進度會保留。",confirmAll:"重設全部進度？貼紙、星星同完成記錄會清除。",dictationsDone:"課已完成 — 繼續加油！",numbers:"數字",learnQuiz:"▶ 學字 + 測驗",listenRepeat:"聽吓跟住讀！",startSoundQuiz:"🎤 開始聲音測驗（10 題）",startReviewQuiz:"▶ 開始溫習測驗（10 題）",backDictations:"⬅ 課程列表",schoolReview:"學校溫習",whichWord:"👂 聽吓！你聽到邊個字？",whichSound:"— 你聽到邊個聲音？",howSayFrench:"— 法文點講？",whichMissing:"— 欠咗邊個聲音？",done:"已完成",clear:"🧹 清除重寫",check:"✅ 檢查",nextItem:"下一個 ➜",finish:"完成 🏆",writeHint:"用手指跟住淡色字描，唔好寫出範圍外！",greatTracing:"🎉 描得好！",alreadyDone:"練習模式 — 之前已經完成。",traceWhole:"✏️ 描晒成個字先啦。",traceSlowly:"💪 差唔多！慢慢跟住淡色字描多一次。",traceOutside:"❌ 寫出咗範圍外！清除重寫，淨係描淡色字入面。",listenFirst:"🔊 先聽一次",listenPron:"🔊 聽讀音",record:"🎤 開始講",playVoice:"▶ 播返我把聲",speakHintSuffix:" — 先聽一次，再撳 🎤 講出嚟",greatSpeaking:"🎉 講得好！",speakTry:"💪 再試一次。",heard:"我聽到：",allowMic:"🎤 請允許用咪高峰，家長幫手撳 Allow。",recordingNoScore:"🎤 錄緊… 講啦！（呢部機評唔到分，播返自己把聲對比吓。）",listening:"🎤 聽緊，講啦！",micProblem:"（咪高峰或者網絡有問題 — 檢查權限再試。）",recordAgain:"🎤 再講一次",listeningQuiz:"聽力測驗",whichHear:"👂 聽吓，邊個啱？"},
+en:{morning:"Good morning, Jarvis! ☀️",afternoon:"Good afternoon, Jarvis! 🌤️",evening:"Good evening, Jarvis! 🌙",pick:" Pick an island to learn!",nextIce:"🍦 Next ice cream: ",earnedIce:" — you just earned one!",sticker:"sticker",stickers:"stickers",stars:"stars",mission:"🎯 Daily Mission: finish all 4 subjects today = +1 sticker!",missionDone:"🎉 Daily mission complete! +1 sticker earned!",footer:"Made for Jarvis • No timer • No ads • Progress stays on this device",parent:"👨‍👩‍👦 For Grown-Ups",playMath:"▶ Play Math Goal ＋－×÷",completedPractice:"✓ Completed — practice only",newQuestions:"🆕 New questions!",start:"▶ Start",answered:"answered",learnHint:"👀 Look at the cards, then try the quiz!",startQuiz:"▶ Start Quiz",back:"⬅ Back",home:"🏠 Home",choose:"Choose one!",chooseName:"Choose one, Jarvis!",reviewTitle:"📚 School Review",reviewHint:"Pick a lesson, learn the words, then quiz!",dictationHint:"👀👂 Tap a card to hear it, then try the quiz!",langHint:"Listening • Writing • Reading • Speaking",learnFirst:"Learn First",tapCantonese:"🔊 Tap to hear Cantonese",tapHear:"🔊 Tap to hear",practiceOnly:"(Practice only — no stickers)",question:"Question",of:"of",listenAgain:"🔊 Listen again",hint:"💡 Hint",hintCost:"💡 Hint",correct:"🎉 Correct!",practiceNoChange:"Finish 4 different sections to earn a sticker.",seeResult:"See Result 🏆",next:"Next ➜",tryAgain:"Try again! One chance left. 🎟️ ",practiceOnlyShort:"Practice only.",gameOver:"Game over! The answer is: ",gameOverPenalty:"No stickers lost — try again!",gameOverNext:"Game Over ➜",hintGone:"💡 One wrong answer is gone!",greatWork:"Great work, Jarvis!",goodTry:"Good try! You reached question",finished:"You finished",missionBonus:" 🎯 Daily mission complete: +1 sticker!",missionPractice:" 🎯 Daily mission done, but this was practice only — no bonus stickers.",firstTry:"first try",thisQuiz:"this quiz",total:"Total",playAgain:"Play Again",resetStickers:"🎟️ Reset Stickers",resetQuestions:"🔁 Reset Questions",resetAll:"Reset All Progress",close:"Close",confirmStickers:"Reset stickers to 0? Stars and progress will stay.",confirmQuestions:"Let all questions appear again? Stickers, stars and progress will stay.",confirmAll:"Reset ALL progress? Stickers, stars and completed subjects will be cleared.",dictationsDone:"lessons done — keep going!",numbers:"Numbers",learnQuiz:"▶ Learn + Quiz",listenRepeat:"listen & repeat!",startSoundQuiz:"🎤 Start Sound Quiz (10 questions)",startReviewQuiz:"▶ Start Review Quiz (10 questions)",backDictations:"⬅ Lessons",schoolReview:"School Review",whichWord:"👂 Listen! Which word do you hear?",whichSound:"— Which sound do you hear?",howSayFrench:"— How do you say it in French?",whichMissing:"— Which sound is missing?",done:"done",clear:"🧹 Clear",check:"✅ Check",nextItem:"Next ➜",finish:"Finish 🏆",writeHint:"Trace the light letters with your finger — stay inside!",greatTracing:"🎉 Great tracing!",alreadyDone:"Practice only — already done before.",traceWhole:"✏️ Trace the whole letter first!",traceSlowly:"💪 Nearly! Follow the light letters slowly.",traceOutside:"❌ Outside the lines! Clear and trace only inside the light letters.",listenFirst:"🔊 Listen first",listenPron:"🔊 Listen",record:"🎤 Record",playVoice:"▶ Play my voice",speakHintSuffix:" — listen first, then tap 🎤 and say it",greatSpeaking:"🎉 Great speaking!",speakTry:"💪 Try again!",heard:"I heard: ",allowMic:"🎤 Please allow the microphone (grown-up: tap Allow).",recordingNoScore:"🎤 Recording… speak! (This device cannot score speaking — listen to your voice and compare.)",listening:"🎤 Listening… speak!",micProblem:"(Mic or network problem — check permission and try again.)",recordAgain:"🎤 Record again",listeningQuiz:"Listening Quiz",whichHear:"👂 Listen! Which one do you hear?"},
+fr:{morning:"Bonjour, Jarvis! ☀️",afternoon:"Bon après-midi, Jarvis! 🌤️",evening:"Bonsoir, Jarvis! 🌙",pick:" Choisis une île pour apprendre!",nextIce:"🍦 Prochaine crème glacée : ",earnedIce:" — tu viens d'en gagner une!",sticker:"autocollant",stickers:"autocollants",stars:"étoiles",mission:"🎯 Mission du jour : termine les 4 matières aujourd'hui = +1 autocollant!",missionDone:"🎉 Mission du jour terminée! +1 autocollant!",footer:"Fait pour Jarvis • Sans minuteur • Sans pub • Progrès sur cet appareil",parent:"👨‍👩‍👦 Pour les parents",playMath:"▶ Jouer à Math Goal ＋－×÷",completedPractice:"✓ Terminé — pratique seulement",newQuestions:"🆕 Nouvelles questions!",start:"▶ Commencer",answered:"répondues",learnHint:"👀 Regarde les cartes, puis fais le quiz!",startQuiz:"▶ Commencer le quiz",back:"⬅ Retour",home:"🏠 Accueil",choose:"Choisis-en un!",chooseName:"Choisis, Jarvis!",reviewTitle:"📚 Révision scolaire",reviewHint:"Choisis une leçon, apprends les mots, puis quiz!",dictationHint:"👀👂 Touche une carte pour l'entendre, puis fais le quiz!",langHint:"Écouter • Écrire • Lire • Parler",learnFirst:"D'abord les cartes",tapCantonese:"🔊 Touche pour entendre le cantonais",tapHear:"🔊 Touche pour entendre",practiceOnly:"(Pratique seulement — pas d'autocollants)",question:"Question",of:"sur",listenAgain:"🔊 Réécouter",hint:"💡 Indice",hintCost:"💡 Indice",correct:"🎉 Bravo, c'est juste!",practiceNoChange:"Termine 4 sections différentes pour un autocollant.",seeResult:"Voir le résultat 🏆",next:"Suivant ➜",tryAgain:"Réessaie! Il te reste une chance. 🎟️ ",practiceOnlyShort:"Pratique seulement.",gameOver:"Partie terminée! La réponse est : ",gameOverPenalty:"Aucun autocollant perdu — réessaie !",gameOverNext:"Partie terminée ➜",hintGone:"💡 Une mauvaise réponse a disparu!",greatWork:"Beau travail, Jarvis!",goodTry:"Bon essai! Tu es arrivé à la question",finished:"Tu as terminé",missionBonus:" 🎯 Mission du jour terminée : +1 autocollant!",missionPractice:" 🎯 Mission terminée, mais c'était de la pratique — pas de bonus.",firstTry:"du premier coup",thisQuiz:"ce quiz",total:"Total",playAgain:"Rejouer",resetStickers:"🎟️ Réinitialiser les autocollants",resetQuestions:"🔁 Réinitialiser les questions",resetAll:"Tout réinitialiser",close:"Fermer",confirmStickers:"Remettre les autocollants à 0? Les étoiles et le progrès restent.",confirmQuestions:"Faire réapparaître toutes les questions? Autocollants, étoiles et progrès restent.",confirmAll:"Tout réinitialiser? Autocollants, étoiles et matières terminées seront effacés.",dictationsDone:"leçons terminées — continue!",numbers:"Nombres",learnQuiz:"▶ Apprendre + Quiz",listenRepeat:"écoute et répète!",startSoundQuiz:"🎤 Quiz des sons (10 questions)",startReviewQuiz:"▶ Quiz de révision (10 questions)",backDictations:"⬅ Leçons",schoolReview:"Révision scolaire",whichWord:"👂 Écoute! Quel mot entends-tu?",whichSound:"— Quel son entends-tu?",howSayFrench:"— Comment dit-on en français?",whichMissing:"— Quel son manque-t-il?",done:"terminés",clear:"🧹 Effacer",check:"✅ Vérifier",nextItem:"Suivant ➜",finish:"Terminer 🏆",writeHint:"Trace les lettres pâles avec ton doigt — reste dedans !",greatTracing:"🎉 Beau tracé!",alreadyDone:"Pratique seulement — déjà fait.",traceWhole:"✏️ Trace toute la lettre d'abord!",traceSlowly:"💪 Presque! Suis lentement les lettres pâles.",traceOutside:"❌ Hors des lignes ! Efface et trace seulement dans les lettres pâles.",listenFirst:"🔊 Écouter d'abord",listenPron:"🔊 Écouter",record:"🎤 Enregistrer",playVoice:"▶ Écouter ma voix",speakHintSuffix:" — écoute d'abord, puis touche 🎤 et dis-le",greatSpeaking:"🎉 Très bien dit!",speakTry:"💪 Réessaie!",heard:"J'ai entendu : ",allowMic:"🎤 Permets le microphone (parent : touche Allow).",recordingNoScore:"🎤 Enregistrement… parle! (Cet appareil ne peut pas noter — écoute ta voix et compare.)",listening:"🎤 J'écoute… parle!",micProblem:"(Problème de micro ou de réseau — vérifie la permission et réessaie.)",recordAgain:"🎤 Réenregistrer",listeningQuiz:"Quiz d'écoute",whichHear:"👂 Écoute! Lequel entends-tu?"}
 };
 const SUBJECT_UI = {
 chinese:{zh:["中文","由零開始 • 數字 • 顏色 • 家人"],en:["Chinese","From zero • Numbers • Colours • Family"],fr:["Chinois","Du début • Nombres • Couleurs • Famille"]},
@@ -496,7 +503,7 @@ function setUiLang(lang) {
   else if (currentScreenId === "reviewScreen") renderReviewList();
   else if (currentScreenId === "dictationScreen" && typeof reviewDictation === "number") openDictation(reviewDictation);
   else if (currentScreenId === "learnScreen") openChineseLearn();
-  else if (currentScreenId === "quizScreen") { els.quizProgress.textContent = t("question") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length; els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers); els.hintButton.textContent = replayMode ? t("hint") : t("hintCost"); }
+  else if (currentScreenId === "quizScreen") { els.quizProgress.textContent = t("question") + " " + (qIndex + 1) + " " + t("of") + " " + quizQuestions.length; els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers); els.hintButton.textContent = t("hint"); }
   if (typeof saveProgress === "function") saveProgress();
 }
 document.querySelectorAll("[data-uilang]").forEach(b => b.addEventListener("click", () => setUiLang(b.dataset.uilang)));
@@ -676,7 +683,7 @@ const els = {};
 ].forEach(id => els[id] = document.getElementById(id));
 
 function defaultProgress() {
-  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
+  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, stickerRing: { chinese: [], english: [], french: [] }, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
 }
 function loadProgress() {
   try {
@@ -814,6 +821,58 @@ const soundCorrect = () => { beep(660,0,.15); beep(880,.12,.2); };
 const soundWrong = () => { beep(220,0,.25,"triangle"); };
 const soundWin = () => { [523,659,784,1046].forEach((f,i)=>beep(f,i*.13,.25)); };
 
+// ===== v2.8.0 sticker economy: 4 different sections in one language = +1 sticker =====
+const RING_LANGS = ["chinese", "english", "french"];
+const RING_SECTIONS = ["listen", "read", "write", "speak", "sentence"];
+function ensureRing() {
+  if (!progress.stickerRing || typeof progress.stickerRing !== "object") progress.stickerRing = {};
+  RING_LANGS.forEach(l => {
+    if (!Array.isArray(progress.stickerRing[l])) progress.stickerRing[l] = [];
+    progress.stickerRing[l] = [...new Set(progress.stickerRing[l].filter(x => RING_SECTIONS.includes(x)))];
+  });
+  return progress.stickerRing;
+}
+function ringCount(lang) { return ensureRing()[lang] ? ensureRing()[lang].length : 0; }
+// Complete one full section round. Returns {added, awarded, count}.
+// Same section again while already in the ring: added=false (no farming).
+function completeSection(lang, section) {
+  if (!RING_LANGS.includes(lang) || !RING_SECTIONS.includes(section))
+    return { added: false, awarded: false, count: 0 };
+  const ring = ensureRing()[lang];
+  if (ring.includes(section)) return { added: false, awarded: false, count: ring.length };
+  ring.push(section);
+  if (ring.length >= 4) {
+    progress.stickerRing[lang] = [];
+    progress.stickers += 1;
+    return { added: true, awarded: true, count: 0 };
+  }
+  return { added: true, awarded: false, count: ring.length };
+}
+function ringText(lang) {
+  const ring = ensureRing()[lang] || [];
+  const icons = { listen: "👂", read: "📖", write: "✏️", speak: "🎤", sentence: "📝" };
+  return RING_SECTIONS.map(x => (ring.includes(x) ? "✅" : "⬜") + icons[x]).join(" ") +
+    " " + ring.length + "/4";
+}
+function ringAwardText(lang, res) {
+  if (res.awarded) return { zh: " 🎟️ 完成 4 個 section，賺到 +1 貼紙！", en: " 🎟️ 4 sections done — +1 sticker!", fr: " 🎟️ 4 sections terminées — +1 autocollant !" }[uiLang];
+  if (res.added) return { zh: " 🎟️ 貼紙進度 " + res.count + "/4 section", en: " 🎟️ Sticker progress " + res.count + "/4 sections", fr: " 🎟️ Progrès autocollant " + res.count + "/4 sections" }[uiLang];
+  return { zh: " 🎟️ 呢個 section 已經計咗，去做其他 section 啦（" + res.count + "/4）", en: " 🎟️ This section already counts — try a different one (" + res.count + "/4)", fr: " 🎟️ Cette section compte déjà — essaie-en une autre (" + res.count + "/4)" }[uiLang];
+}
+// Daily mission: all 4 subjects today = +1 sticker (was +5), once per day.
+function checkMissionBonus() {
+  if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
+  const allDone = Object.keys(SUBJECTS).every(k => progress.missionDone[k]);
+  if (allDone && progress.missionBonusDate !== todayKey()) {
+    progress.missionBonusDate = todayKey();
+    progress.stickers += 1;
+    return true;
+  }
+  return false;
+}
+window.__completeSection = completeSection;
+window.__ringCount = ringCount;
+
 // --- home ---
 function renderHome() {
   const hour = new Date().getHours();
@@ -824,6 +883,8 @@ function renderHome() {
   els.walletPill.textContent = "🎟️ " + formatStickers(progress.stickers);
   els.walletPill.classList.toggle("negative", progress.stickers < 0);
   els.starPill.textContent = "⭐ " + progress.stars + " " + t("stars");
+  setText("stickerRingTitle", { zh: "🎟️ 貼紙挑戰：完成一科 4 個唔同 section = +1 貼紙", en: "🎟️ Sticker Challenge: finish 4 different sections in one language = +1 sticker", fr: "🎟️ Défi autocollant : 4 sections différentes dans une langue = +1 autocollant" }[uiLang]);
+  setText("stickerRingText", RING_LANGS.map(l => subjectName(l) + " " + ringText(l)).join("　"));
   if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
   const keys = Object.keys(SUBJECTS);
   els.missionDots.textContent = keys.map(k => progress.missionDone[k] ? "✅" : "⬜").join(" ");
@@ -844,10 +905,7 @@ function renderHome() {
         if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
         progress.missionDone.math = true;
         progress.stats = progress.stats || { hardWins: 0, mathVisits: 0 }; progress.stats.mathVisits = (progress.stats.mathVisits || 0) + 1;
-        const othersDone = ["chinese", "english", "french"].every(k => progress.missionDone[k]);
-        if (othersDone && progress.missionBonusDate !== todayKey()) {
-          progress.stickers += 5; progress.missionBonusDate = todayKey();
-        }
+        checkMissionBonus();
         saveProgress();
         window.location.href = "multiplication.html";
       });
@@ -936,7 +994,7 @@ function renderQuestion() {
   els.feedback.className = "feedback";
   els.nextButton.classList.add("hidden");
   els.hintButton.disabled = false;
-  els.hintButton.textContent = replayMode ? t("hint") : t("hintCost");
+  els.hintButton.textContent = t("hint");
   els.choices.innerHTML = "";
   shuffle(q.choices.map((text, i) => ({ text, correct: i === q.answer }))).forEach(choice => {
     const btn = document.createElement("button");
@@ -954,9 +1012,9 @@ function markAnswered(id) {
   if (!progress.answered[currentSubject].includes(id)) progress.answered[currentSubject].push(id);
 }
 function addStickers(n) {
-  if (replayMode || n === 0) return;
-  progress.stickers += n;
-  stickersThisQuiz += n;
+  // v2.8.0: answers/hints/game-over no longer change stickers.
+  // Stickers come only from completeSection() (4 sections) + daily mission.
+  return;
 }
 function choose(btn) {
   if (questionDone || btn.disabled) return;
@@ -973,7 +1031,7 @@ function choose(btn) {
       firstTryScore += 1;
       if (!replayMode) progress.stars += 1;
     }
-    els.feedback.textContent = t("correct") + " " + q.explain + "  🎟️ " + (replayMode ? t("practiceNoChange") : "+1 " + t("sticker"));
+    els.feedback.textContent = t("correct") + " " + q.explain + (attempts === 1 && !replayMode ? " ⭐" : "");
     els.feedback.className = "feedback good";
     soundCorrect();
     els.nextButton.textContent = qIndex === quizQuestions.length - 1 ? t("seeResult") : t("next");
@@ -983,7 +1041,7 @@ function choose(btn) {
     btn.classList.add("wrong");
     btn.disabled = true;
     addStickers(-1);
-    els.feedback.textContent = t("tryAgain") + (replayMode ? t("practiceOnlyShort") : "-1 " + t("sticker"));
+    els.feedback.textContent = t("tryAgain");
     els.feedback.className = "feedback try";
     soundWrong();
   } else {
@@ -997,7 +1055,7 @@ function choose(btn) {
     });
     addStickers(-1);
     addStickers(-3);
-    els.feedback.textContent = t("gameOver") + q.choices[q.answer] + ". " + q.explain + "  🎟️ " + (replayMode ? t("practiceNoChange") : t("gameOverPenalty"));
+    els.feedback.textContent = t("gameOver") + q.choices[q.answer] + ". " + q.explain + " " + t("gameOverPenalty");
     els.feedback.className = "feedback try";
     soundWrong();
     els.nextButton.textContent = t("gameOverNext");
@@ -1015,7 +1073,7 @@ els.hintButton.addEventListener("click", () => {
   wrongBtns[0].style.opacity = ".35";
   addStickers(-1);
   els.hintButton.disabled = true;
-  els.feedback.textContent = t("hintGone") + (replayMode ? "" : " 🎟️ -1 " + t("sticker"));
+  els.feedback.textContent = t("hintGone");
   els.feedback.className = "feedback";
   els.quizWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
   saveProgress();
@@ -1036,16 +1094,13 @@ function finishQuiz() {
     }
     if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
     progress.missionDone[currentSubject] = true;
-    const allDone = Object.keys(SUBJECTS).every(k => progress.missionDone[k]);
-    if (allDone && progress.missionBonusDate !== todayKey()) {
-      if (!replayMode) {
-        progress.missionBonusDate = todayKey();
-        progress.stickers += 5; stickersThisQuiz += 5;
-        bonusText = t("missionBonus");
-      } else {
-        bonusText = t("missionPractice");
-      }
-    }
+    // v2.8.0: finishing this round completes one section of the sticker ring
+    const ringSection = reviewDictation === "listen" ? "listen"
+      : (RING_SECTIONS.includes(currentSkill) ? currentSkill : "read");
+    const ringRes = completeSection(currentSubject, ringSection);
+    if (ringRes.awarded) stickersThisQuiz += 1;
+    bonusText += ringAwardText(currentSubject, ringRes);
+    if (checkMissionBonus()) { stickersThisQuiz += 1; bonusText += t("missionBonus"); }
   }
   els.resultIcon.textContent = gameOver ? "⚽" : "🏆";
   els.resultTitle.textContent = gameOver ? t("gameOverNext").replace(" ➜","") : t("greatWork");
@@ -1078,11 +1133,11 @@ els.closeParentButton.addEventListener("click", () => els.parentModal.classList.
 els.parentModal.addEventListener("click", e => { if (e.target === els.parentModal) els.parentModal.classList.add("hidden"); });
 els.resetStickersButton.addEventListener("click", () => {
   if (!confirm(t("confirmStickers"))) return;
-  progress.stickers = 0; saveProgress(); renderParent();
+  progress.stickers = 0; progress.stickerRing = { chinese: [], english: [], french: [] }; saveProgress(); renderParent();
 });
 els.resetQuestionsButton.addEventListener("click", () => {
   if (!confirm(t("confirmQuestions"))) return;
-  progress.answered = {}; progress.skillDone = {}; saveProgress(); renderParent();
+  progress.answered = {}; progress.skillDone = {}; progress.stickerRing = { chinese: [], english: [], french: [] }; saveProgress(); renderParent();
 });
 els.resetAllButton.addEventListener("click", () => {
   if (!confirm(t("confirmAll"))) return;
@@ -1262,11 +1317,12 @@ function skillDoneCount(lang, skill) {
 function openLangHub(lang) {
   currentLang = lang; currentSubject = lang;
   els.langTitle.textContent = langTitle(lang);
+  setText("langHint", { zh: "🎟️ 貼紙進度 ", en: "🎟️ Sticker progress ", fr: "🎟️ Progrès autocollant " }[uiLang] + ringText(lang));
   els.skillGrid.innerHTML = "";
   SKILLS.forEach(skill => { const [icon, name, desc] = SKILL_UI[skill][uiLang];
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "subject " + LANG_INFO[lang].css;
-    const extra = (skill === "write" || skill === "speak" || skill === "sentence") ? ` • ✓ ${skillDoneCount(lang, skill)} ${t("done")}` : "";
+    const extra = ((skill === "write" || skill === "speak" || skill === "sentence") ? ` • ✓ ${skillDoneCount(lang, skill)} ${t("done")}` : "") + (ensureRing()[lang].includes(skill) ? " • ✅🎟️" : "");
     btn.innerHTML = `<span class="icon">${icon}</span><strong>${name}</strong><span class="island">${desc}</span><span class="done">${t("start")}${extra}</span>`;
     btn.addEventListener("click", () => openLangSection(lang, skill));
     els.skillGrid.appendChild(btn);
@@ -1379,15 +1435,11 @@ function rewardSkill(lang, skill, item) {
   if (progress.skillDone[key]) return false;
   progress.skillDone[key] = true;
   if (difficulty() === "hard") { progress.stats = progress.stats || { hardWins: 0, mathVisits: 0 }; progress.stats.hardWins = (progress.stats.hardWins || 0) + 1; }
-  progress.stickers += 1;
+  // v2.8.0: first-time item gives a star only; sticker needs 4 sections
   progress.stars += 1;
   if (progress.missionDate !== todayKey()) { progress.missionDate = todayKey(); progress.missionDone = {}; }
   progress.missionDone[lang] = true;
-  const allDone = Object.keys(SUBJECTS).every(k => progress.missionDone[k]);
-  if (allDone && progress.missionBonusDate !== todayKey()) {
-    progress.missionBonusDate = todayKey();
-    progress.stickers += 5;
-  }
+  checkMissionBonus();
   saveProgress();
   return true;
 }
@@ -1534,7 +1586,7 @@ els.traceCheckButton.addEventListener("click", () => {
     const earned = writeSentenceText
       ? (writeIndex >= writeItems.length - 1 ? rewardSkill(currentLang, "sentence", "write:" + writeSentenceText) : false)
       : rewardSkill(currentLang, "write", writeItems[writeIndex]);
-    els.writeFeedback.textContent = t("greatTracing") + (earned ? " +1 " + t("sticker") + " ⭐" : " " + t("alreadyDone"));
+    els.writeFeedback.textContent = t("greatTracing") + (earned ? " ⭐" : " " + t("alreadyDone"));
     els.writeFeedback.className = "speak-status feedback good";
     soundCorrect();
     els.traceNextButton.textContent = writeIndex >= writeItems.length - 1 ? t("finish") : t("nextItem");
@@ -1548,7 +1600,12 @@ els.traceCheckButton.addEventListener("click", () => {
   els.writeWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
 });
 els.traceNextButton.addEventListener("click", () => {
-  if (writeIndex >= writeItems.length - 1) { openLangHub(currentLang); }
+  if (writeIndex >= writeItems.length - 1) {
+    const res = completeSection(currentLang, writeSentenceText ? "sentence" : "write");
+    saveProgress();
+    if (res.awarded) alert(ringAwardText(currentLang, res).trim());
+    openLangHub(currentLang);
+  }
   else { writeIndex += 1; renderWriteItem(); }
 });
 els.writeBackButton.addEventListener("click", () => openLangHub(currentLang));
@@ -1665,7 +1722,7 @@ function renderSpeakItem() {
 function speakPass() {
   const [target] = speakItems[speakIndex];
   const earned = rewardSkill(currentLang, "speak", target);
-  els.speakFeedback.textContent = t("greatSpeaking") + (earned ? " +1 " + t("sticker") + " ⭐" : " " + t("alreadyDone"));
+  els.speakFeedback.textContent = t("greatSpeaking") + (earned ? " ⭐" : " " + t("alreadyDone"));
   els.speakFeedback.className = "speak-status feedback good";
   soundCorrect();
   els.speakNextButton.textContent = speakIndex >= speakItems.length - 1 ? t("finish") : t("nextItem");
@@ -1738,7 +1795,12 @@ els.speakRecordButton.addEventListener("click", async () => {
 });
 els.speakPlayButton.addEventListener("click", () => { if (speakAudioUrl) new Audio(speakAudioUrl).play().catch(() => {}); });
 els.speakNextButton.addEventListener("click", () => {
-  if (speakIndex >= speakItems.length - 1) openLangHub(currentLang);
+  if (speakIndex >= speakItems.length - 1) {
+    const res = completeSection(currentLang, "speak");
+    saveProgress();
+    if (res.awarded) alert(ringAwardText(currentLang, res).trim());
+    openLangHub(currentLang);
+  }
   else { speakIndex += 1; renderSpeakItem(); }
 });
 els.speakBackButton.addEventListener("click", () => openLangHub(currentLang));
@@ -1874,7 +1936,7 @@ els.sentenceCheckButton.addEventListener("click", () => {
   const tiles = sentenceItems[sentenceIndex];
   if (sentenceOrderCorrect()) {
     const earned = rewardSkill(currentLang, "sentence", "listen:" + sentenceText(currentLang, tiles));
-    els.sentenceFeedback.textContent = {zh:"🎉 啱晒！",en:"🎉 Perfect!",fr:"🎉 Parfait !"}[uiLang] + " " + sentenceText(currentLang, tiles) + (earned ? " +1 " + t("sticker") + " ⭐" : " " + t("alreadyDone"));
+    els.sentenceFeedback.textContent = {zh:"🎉 啱晒！",en:"🎉 Perfect!",fr:"🎉 Parfait !"}[uiLang] + " " + sentenceText(currentLang, tiles) + (earned ? " ⭐" : " " + t("alreadyDone"));
     els.sentenceFeedback.className = "speak-status feedback good";
     soundCorrect();
     els.sentenceNextButton.textContent = sentenceIndex >= sentenceItems.length - 1 ? t("finish") : t("nextItem");
@@ -1890,7 +1952,12 @@ els.sentenceCheckButton.addEventListener("click", () => {
   els.sentenceWallet.textContent = "🎟️ " + formatStickers(progress.stickers);
 });
 els.sentenceNextButton.addEventListener("click", () => {
-  if (sentenceIndex >= sentenceItems.length - 1) { openLangHub(currentLang); }
+  if (sentenceIndex >= sentenceItems.length - 1) {
+    const res = completeSection(currentLang, "sentence");
+    saveProgress();
+    if (res.awarded) alert(ringAwardText(currentLang, res).trim());
+    openLangHub(currentLang);
+  }
   else { sentenceIndex += 1; renderSentenceItem(); speakSentenceText(sentenceText(currentLang, sentenceItems[sentenceIndex]), currentLang); }
 });
 els.sentenceBackButton.addEventListener("click", () => openLangSection(currentLang, "sentence"));
@@ -2036,8 +2103,8 @@ function totalAnswered() {
 const BADGES = [
   { id:"first", icon:"🌱", name:{zh:"第一步",en:"First Step",fr:"Premier pas"}, hint:{zh:"完成第一個練習",en:"Finish your first activity",fr:"Termine ta première activité"}, test:() => totalAnswered() + Object.keys(progress.skillDone||{}).length > 0 },
   { id:"stickers10", icon:"🎟️", name:{zh:"貼紙新手",en:"Sticker Starter",fr:"Débutant autocollants"}, hint:{zh:"儲到 10 張貼紙",en:"Reach 10 stickers",fr:"Atteins 10 autocollants"}, test:() => progress.stickers >= 10 },
-  { id:"stickers50", icon:"🌟", name:{zh:"貼紙高手",en:"Sticker Star",fr:"Star des autocollants"}, hint:{zh:"儲到 50 張貼紙",en:"Reach 50 stickers",fr:"Atteins 50 autocollants"}, test:() => progress.stickers >= 50 },
-  { id:"stickers100", icon:"👑", name:{zh:"貼紙大王",en:"Sticker King",fr:"Roi des autocollants"}, hint:{zh:"儲到 100 張貼紙",en:"Reach 100 stickers",fr:"Atteins 100 autocollants"}, test:() => progress.stickers >= 100 },
+  { id:"stickers50", icon:"🌟", name:{zh:"貼紙高手",en:"Sticker Star",fr:"Star des autocollants"}, hint:{zh:"儲到 25 張貼紙",en:"Reach 25 stickers",fr:"Atteins 25 autocollants"}, test:() => progress.stickers >= 25 },
+  { id:"stickers100", icon:"👑", name:{zh:"貼紙大王",en:"Sticker King",fr:"Roi des autocollants"}, hint:{zh:"儲到 50 張貼紙",en:"Reach 50 stickers",fr:"Atteins 50 autocollants"}, test:() => progress.stickers >= 50 },
   { id:"chineseDone", icon:"🀄", name:{zh:"中文小專家",en:"Chinese Star",fr:"Star du chinois"}, hint:{zh:"完成中文測驗",en:"Finish the Chinese quiz",fr:"Termine le quiz de chinois"}, test:() => Boolean(progress.completed && progress.completed.chinese) },
   { id:"englishDone", icon:"🔤", name:{zh:"英文小專家",en:"English Star",fr:"Star de l'anglais"}, hint:{zh:"完成英文測驗",en:"Finish the English quiz",fr:"Termine le quiz d'anglais"}, test:() => Boolean(progress.completed && progress.completed.english) },
   { id:"frenchDone", icon:"⚜️", name:{zh:"法文小專家",en:"French Star",fr:"Star du français"}, hint:{zh:"完成法文測驗",en:"Finish the French quiz",fr:"Termine le quiz de français"}, test:() => Boolean(progress.completed && progress.completed.french) },
