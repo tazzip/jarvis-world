@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.6.0">
-<title>Jarvis Learning World v2.6.0</title>
+<meta name="jarvis-learning-world-version" content="2.6.1">
+<title>Jarvis Learning World v2.6.1</title>
 <!--
   Jarvis Learning World
-  Version 2.6.0 (2026-12-18)
+  Version 2.6.1 (2026-12-18)
+  - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
   - Writing: strict scoring — ink outside the template = wrong; 40 exercises per language (v2.6.0)
   - Writing: 🔊 listen-pronunciation button in every writing section (v2.4.4)
   - Fix sign-in overlay raw template text (v2.4.3)
@@ -148,7 +149,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.6.0</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.6.1</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -375,7 +376,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.6.0";
+const VERSION = "2.6.1";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -1039,6 +1040,17 @@ function openDictation(n) {
   });
   show(els.dictationScreen);
 }
+// Internal lesson IDs stored in d.sound for phonics/vocab lessons —
+// these must NEVER be shown to the child as a quiz choice or answer.
+const INTERNAL_SOUND_IDS = new Set(["phonics-en", "phonics-fr", "digraphs", "school-review", "corps", "actions", "mots"]);
+function isInternalChoice(text) {
+  return INTERNAL_SOUND_IDS.has(String(text).trim().toLowerCase());
+}
+// Shuffle answer + distractors, dropping internal IDs and duplicates.
+function safeChoices(answer, distractors, count) {
+  const pool = [...new Set((distractors || []).filter(x => x !== answer && !isInternalChoice(x)))];
+  return shuffle([answer, ...shuffle(pool).slice(0, Math.max(1, count - 1))]);
+}
 function startReviewQuiz() {
   const d = DICTATIONS.find(x => x.n === reviewDictation);
   currentSubject = "french";
@@ -1048,17 +1060,31 @@ function startReviewQuiz() {
     .concat(d.numberWords.map(([num, fr, audioFile]) =>
       ({ fr, en: `🔢 ${num}`, audio: audioFile })));
   const sounds = ["ou","oi","eur","eau","au","ai","on","an","en","et","ch","é","er","in","j","g","c","r"];
+  const nChoices = DIFF_CFG[difficulty()].choices;
   if (reviewMode === "pronunciation") {
     const qs = [];
     const wordItems = shuffle(d.words.map(([fr, en, emoji, example, audioFile]) => ({ fr, en: `${emoji} ${en}`, audio: `d${d.n}:${audioFile}` })));
+    // Phonics/Digraphs lessons (201-203): d.sound is an internal ID, the
+    // real sound being taught is each item's grapheme (item.fr: "b", "sh"…)
+    // and item.en is its example word ("ball"). Vocab lessons (104-106)
+    // have no single sound, so they only get listen-and-choose questions.
+    const isPhonics = d.n >= 200;
+    const graphemes = [...new Set(d.words.map(w => w[0]))];
     for (let i = 0; i < QUESTIONS_PER_QUIZ; i++) {
       const item = wordItems[i % wordItems.length];
-      if (i % 2 === 0) {
-        const choices = shuffle([item.fr, ...shuffle(wordItems.filter(x => x.fr !== item.fr)).slice(0, 2).map(x => x.fr)]);
+      if (i % 2 === 0 || (!isPhonics && isInternalChoice(d.sound))) {
+        const choices = safeChoices(item.fr, wordItems.map(x => x.fr), nChoices);
         qs.push({ id: `pron${d.n}-listen${i}`, audio: item.audio, q: t("whichWord"), choices, answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
+      } else if (isPhonics) {
+        const example = item.en.replace(/^\S+\s/, ""); // strip leading emoji
+        const blanked = example.toLowerCase().includes(item.fr.toLowerCase())
+          ? example.replace(new RegExp(item.fr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "___")
+          : example;
+        const choices = safeChoices(item.fr, graphemes, nChoices);
+        qs.push({ id: `pron${d.n}-sound${i}`, audio: item.audio, q: `👂 ${blanked} ${t("whichSound")}`, choices, answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
       } else {
         const blanked = item.fr.toLowerCase().includes(d.sound) ? item.fr.replace(new RegExp(d.sound, "i"), "___") : item.fr;
-        const choices = shuffle([d.sound, ...shuffle(sounds.filter(x => x !== d.sound)).slice(0, 2)]);
+        const choices = safeChoices(d.sound, sounds, nChoices);
         qs.push({ id: `pron${d.n}-sound${i}`, audio: item.audio, q: `👂 ${blanked} ${t("whichSound")}`, choices, answer: choices.indexOf(d.sound), explain: `${item.fr} = ${item.en}` });
       }
     }
@@ -1068,33 +1094,33 @@ function startReviewQuiz() {
   const questions = [];
   const shuffledItems = shuffle(items);
   const pickDistractors = (item, count) =>
-    shuffle(items.filter(x => x.fr !== item.fr)).slice(0, count).map(x => x.fr);
+    shuffle([...new Set(items.map(x => x.fr).filter(fr => fr !== item.fr && !isInternalChoice(fr)))]).slice(0, count);
   // 4 listen & choose spelling
   shuffledItems.slice(0, 4).forEach((item, i) => {
-    const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
+    const choices = shuffle([item.fr, ...pickDistractors(item, nChoices - 1)]);
     questions.push({ id: `dict${d.n}-listen${i}`, audio: item.audio,
       q: t("whichWord"), choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
   });
   // 3 picture/English -> French
   shuffledItems.slice(4, 7).forEach((item, i) => {
-    const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
+    const choices = shuffle([item.fr, ...pickDistractors(item, nChoices - 1)]);
     questions.push({ id: `dict${d.n}-mean${i}`,
       q: `${item.en} ${t("howSayFrench")}`, choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
   });
   // 3 fill the sound (words containing the dictation sound)
-  const soundWords = shuffle(d.words.filter(w => w[0].toLowerCase().includes(d.sound)));
+  const soundWords = isInternalChoice(d.sound) ? [] : shuffle(d.words.filter(w => w[0].toLowerCase().includes(d.sound)));
   soundWords.slice(0, 3).forEach(([fr, en, emoji], i) => {
     const blanked = fr.replace(new RegExp(d.sound, "i"), "___");
-    const choices = shuffle([d.sound, ...shuffle(sounds.filter(x => x !== d.sound)).slice(0, 2)]);
+    const choices = safeChoices(d.sound, sounds, nChoices);
     questions.push({ id: `dict${d.n}-sound${i}`,
       q: `${emoji} ${blanked} ${t("whichMissing")}`, choices,
       answer: choices.indexOf(d.sound), explain: `${fr} = ${en}` });
   });
   while (questions.length < QUESTIONS_PER_QUIZ) {
     const item = shuffledItems[questions.length % shuffledItems.length];
-    const choices = shuffle([item.fr, ...pickDistractors(item, 2)]);
+    const choices = shuffle([item.fr, ...pickDistractors(item, nChoices - 1)]);
     questions.push({ id: `dict${d.n}-extra${questions.length}`, audio: item.audio,
       q: t("whichWord"), choices,
       answer: choices.indexOf(item.fr), explain: `${item.fr} = ${item.en}` });
@@ -1232,7 +1258,7 @@ function startListeningQuiz(lang) {
     const nChoices = DIFF_CFG[difficulty()].choices;
     let others = items.filter(x => x.label !== item.label);
     if (difficulty() === "hard") others = others.sort((a,b) => Math.abs(a.label.length - item.label.length) - Math.abs(b.label.length - item.label.length)).slice(0, 8);
-    const choices = shuffle([item.label, ...shuffle(others).slice(0, nChoices - 1).map(x => x.label)]);
+    const choices = safeChoices(item.label, others.map(x => x.label), nChoices);
     return { id: `listen-${lang}-${i}-${item.label}`, q: t("whichHear"),
       choices, answer: choices.indexOf(item.label), explain: item.explain, audio: item.audio, audioSrc: item.audioSrc };
   });
