@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="jarvis-learning-world-version" content="2.8.0">
-<title>Jarvis Learning World v2.8.0</title>
+<meta name="jarvis-learning-world-version" content="2.9.0">
+<title>Jarvis Learning World v2.9.0</title>
 <!--
   Jarvis Learning World
-  Version 2.8.0 (2026-12-19)
+  Version 2.9.0 (2026-12-19)
+  - Mini games cost 2 stickers per play: penalty shootout, memory pairs, catch stars (v2.9.0)
   - Virtual pet (choose owl/cat/dragon, grows, feed with stickers) + badge wall (16 badges) (v2.7.0)
   - Fix: internal lesson IDs (phonics-en etc.) no longer appear as quiz choices (v2.6.1)
   - Writing: strict scoring — ink outside the template = wrong; 40 exercises per language (v2.6.0)
@@ -138,6 +139,23 @@
   .pet-choose{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   .pet-choose button{border:3px solid #ffd28a;background:#fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit;color:var(--ink)}
   .pet-choose button.active{background:#ffb020;border-color:#ffb020}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0}
+  .mini-card{border:0;border-radius:24px;padding:20px 14px;color:#fff;cursor:pointer;font-family:inherit;text-align:center;box-shadow:var(--shadow)}
+  .mini-card .icon{font-size:2.6rem;display:block}
+  .mini-card strong{font-size:1.3rem;display:block;margin:6px 0 4px}
+  .mini-card span{font-weight:700;display:block;line-height:1.35}
+  .mini-card .cost{background:rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;display:inline-block;margin-top:8px}
+  .mini-penalty{background:linear-gradient(135deg,#18a957,#08783a)}
+  .mini-memory{background:linear-gradient(135deg,#8b5cf6,#5b21b6)}
+  .mini-catch{background:linear-gradient(135deg,#ffb020,#ff7ab6)}
+  .goal-area{font-size:3.4rem;text-align:center;background:linear-gradient(180deg,#bfe8ff,#d9f7e3);border:4px solid #18a957;border-radius:24px;padding:18px;margin:14px 0}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px auto;max-width:520px}
+  .memory-card{font-size:2.4rem;border:3px solid #d7c8ff;background:#f3efff;border-radius:18px;padding:18px 4px;cursor:pointer;font-family:inherit;min-height:84px}
+  .memory-card.open{background:#fff7d6;border-color:#ffb020}
+  .memory-card.done{background:#d9f7e3;border-color:#18a957;opacity:.85}
+  .catch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px auto;max-width:420px}
+  .catch-cell{font-size:2.6rem;border:3px solid #ffd28a;background:#fffdf5;border-radius:18px;padding:20px 4px;cursor:pointer;font-family:inherit;min-height:92px}
+  .mini-score{text-align:center;font-weight:900;font-size:1.2rem;margin:10px 0}
   .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:16px 0}
   .badge{background:linear-gradient(135deg,#fff7d6,#ffe4f1);border:3px solid #ffb020;border-radius:22px;padding:16px 10px;text-align:center}
   .badge .bicon{font-size:2.8rem;display:block}
@@ -184,6 +202,13 @@
       </div>
       <div class="pet-choose" id="petChoose"></div>
     </div>
+    <div class="mission" id="miniGameCard">
+      <strong id="miniGameTitle">🎮 小遊戲 Mini Games</strong>
+      <div id="miniGameText" style="font-weight:900;margin-top:6px"></div>
+      <div class="quiz-actions">
+        <button class="control primary" id="miniGameButton" type="button">🎮 玩小遊戲（2 貼紙）</button>
+      </div>
+    </div>
     <div class="mission">
       <strong id="missionTitle">🎯 每日任務：今日完成四科 = +1 貼紙！</strong>
       <div class="dots" id="missionDots">⬜ ⬜ ⬜ ⬜</div>
@@ -193,7 +218,7 @@
     <div class="home-actions">
       <button class="control" id="parentButton" type="button">👨‍👩‍👦 For Grown-Ups</button>
     </div>
-    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.8.0</span></p>
+    <p class="footer"><span id="footerText">為 Jarvis 而做 • 冇計時 • 冇廣告 • 進度存喺呢部機</span><br><span id="versionLabel">Version 2.9.0</span></p>
   </section>
 
   <section id="learnScreen" class="hidden">
@@ -381,6 +406,21 @@
     </div>
   </section>
 
+  <section id="miniScreen" class="hidden">
+    <div class="quiz-card">
+      <div class="quiz-top"><span class="tag" id="miniTitle">🎮 小遊戲</span>
+      <span class="tag" id="miniWallet"></span></div>
+      <p id="miniHint" style="text-align:center;font-weight:900"></p>
+      <div class="mini-grid" id="miniGrid"></div>
+      <div id="miniPlayArea"></div>
+      <div class="speak-status" id="miniFeedback"></div>
+      <div class="quiz-actions">
+        <button class="control" id="miniBackButton" type="button">🎮 揀其他遊戲</button>
+        <button class="control" id="miniHomeButton" type="button">🏠 Home</button>
+      </div>
+    </div>
+  </section>
+
   <section id="quizScreen" class="hidden">
     <div class="quiz-card">
       <div class="quiz-top">
@@ -433,7 +473,7 @@
 
 <script>
 "use strict";
-const VERSION = "2.8.0";
+const VERSION = "2.9.0";
 document.getElementById("versionLabel").textContent = "Version " + VERSION;
 
 // ===== v2.4.2 UI language: 中文 / English / Français =====
@@ -683,7 +723,7 @@ const els = {};
 ].forEach(id => els[id] = document.getElementById(id));
 
 function defaultProgress() {
-  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, stickerRing: { chinese: [], english: [], french: [] }, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
+  return { uiLang: "zh", difficulty: "medium", speechRate: 1, stickers: 0, stars: 0, answered: {}, completed: {}, completedVersion: {}, missionDate: "", missionDone: {}, missionBonusDate: "", dictationDone: {}, skillDone: {}, stickerRing: { chinese: [], english: [], french: [] }, pet: { type: null, feeds: 0, happiness: 50, lastVisit: "" }, badges: {}, miniGames: { plays: 0, best: {} }, missionDays: [], stats: { hardWins: 0, mathVisits: 0 } };
 }
 function loadProgress() {
   try {
@@ -2199,6 +2239,319 @@ applyUiLang = function () { _applyUiLangV270(); petSpeech = ""; renderPet(); if 
 window.__feedPet = feedPet; window.__choosePet = choosePet;
 window.__checkBadges = checkBadges; window.__BADGES = BADGES;
 window.__petStageIndex = petStageIndex; window.__renderBadges = renderBadges;
+
+
+// ===== v2.9.0 mini games: each play costs stickers =====
+const MINI_COST = 2;
+const MINI_UI = {
+  title:{zh:"🎮 小遊戲",en:"🎮 Mini Games",fr:"🎮 Mini-jeux"},
+  cardText:{zh:"射門 ⚽ • 記憶配對 🃏 • 接星星 ⭐ —— 玩一次扣 {c} 貼紙，你有 {n} 張",en:"Penalty ⚽ • Memory 🃏 • Catch Stars ⭐ — each play costs {c} stickers, you have {n}",fr:"Penalty ⚽ • Mémoire 🃏 • Étoiles ⭐ — chaque partie coûte {c} autocollants, tu en as {n}"},
+  play:{zh:"🎮 玩小遊戲（{c} 貼紙）",en:"🎮 Play Mini Games ({c} stickers)",fr:"🎮 Jouer ({c} autocollants)"},
+  hint:{zh:"揀一個遊戲，玩一次扣 {c} 貼紙！",en:"Pick a game — each play costs {c} stickers!",fr:"Choisis un jeu — chaque partie coûte {c} autocollants!"},
+  cost:{zh:"🎟️ {c} 貼紙一次",en:"🎟️ {c} stickers a play",fr:"🎟️ {c} autocollants la partie"},
+  confirm:{zh:"玩「{g}」要扣 {c} 貼紙，你而家有 {n} 張。確定玩？",en:"Playing “{g}” costs {c} stickers. You have {n}. Ready?",fr:"« {g} » coûte {c} autocollants. Tu en as {n}. On joue?"},
+  yes:{zh:"✅ 確定玩（扣 {c} 貼紙）",en:"✅ Play (pay {c} stickers)",fr:"✅ Jouer (payer {c} autocollants)"},
+  cancel:{zh:"取消",en:"Cancel",fr:"Annuler"},
+  notEnough:{zh:"😢 貼紙唔夠！玩一次要 {c} 張，你得 {n} 張。完成一科 4 個唔同 section 就有 +1 貼紙，加油！",en:"😢 Not enough stickers! A play costs {c}, you have {n}. Finish 4 different sections in one language to earn +1 sticker!",fr:"😢 Pas assez d'autocollants! Une partie coûte {c}, tu en as {n}. Termine 4 sections différentes pour gagner +1 autocollant!"},
+  again:{zh:"🔁 再玩一次（{c} 貼紙）",en:"🔁 Play again ({c} stickers)",fr:"🔁 Rejouer ({c} autocollants)"},
+  choose:{zh:"🎮 揀其他遊戲",en:"🎮 Choose another game",fr:"🎮 Autre jeu"},
+  penalty:{zh:"足球射門",en:"Penalty Shootout",fr:"Tirs au but"},
+  penaltyDesc:{zh:"5 球射門，避開守門員入波！",en:"5 shots — beat the keeper!",fr:"5 tirs — bats le gardien!"},
+  memory:{zh:"記憶配對",en:"Memory Pairs",fr:"Paires mémoire"},
+  memoryDesc:{zh:"翻卡搵返 6 對相同動物！",en:"Flip cards and find 6 animal pairs!",fr:"Retourne les cartes et trouve 6 paires!"},
+  catch:{zh:"接星星",en:"Catch the Stars",fr:"Attrape les étoiles"},
+  catchDesc:{zh:"星星出現就快手撳佢，20 粒！",en:"Tap each star fast — 20 stars!",fr:"Touche chaque étoile vite — 20 étoiles!"},
+  left:{zh:"↖️ 左邊",en:"↖️ Left",fr:"↖️ Gauche"},
+  center:{zh:"⬆️ 中間",en:"⬆️ Centre",fr:"⬆️ Centre"},
+  right:{zh:"↗️ 右邊",en:"↗️ Right",fr:"↗️ Droite"},
+  shotScore:{zh:"⚽ 第 {s} 球 • 入咗 {g} 球",en:"⚽ Shot {s} • {g} goals",fr:"⚽ Tir {s} • {g} buts"},
+  goal:{zh:"🎉 入波啦！守門員撲錯邊！",en:"🎉 GOAL! The keeper went the wrong way!",fr:"🎉 BUT! Le gardien est parti du mauvais côté!"},
+  saved:{zh:"🧤 俾守門員撲到！再試！",en:"🧤 Saved by the keeper! Try again!",fr:"🧤 Arrêté par le gardien! Encore!"},
+  penaltyEnd:{zh:"🏆 射門完成：入咗 {g} / 5 球！",en:"🏆 Shootout done: {g} / 5 goals!",fr:"🏆 Terminé : {g} / 5 buts!"},
+  moves:{zh:"🃏 用咗 {m} 步 • 配對 {p} / 6",en:"🃏 {m} moves • {p} / 6 pairs",fr:"🃏 {m} coups • {p} / 6 paires"},
+  match:{zh:"🎉 配對成功！",en:"🎉 A pair!",fr:"🎉 Une paire!"},
+  noMatch:{zh:"🙈 唔同㗎，記住佢哋喺邊！",en:"🙈 Not the same — remember where they are!",fr:"🙈 Pas pareilles — souviens-toi!"},
+  memoryEnd:{zh:"🏆 全部配對成功！用咗 {m} 步！",en:"🏆 All pairs found in {m} moves!",fr:"🏆 Toutes les paires en {m} coups!"},
+  catchScore:{zh:"⭐ 接到 {s} 粒 • 仲有 {l} 粒",en:"⭐ Caught {s} • {l} to go",fr:"⭐ Attrapées {s} • encore {l}"},
+  catchEnd:{zh:"🏆 接星星完成：接到 {s} / 20 粒！",en:"🏆 Done: caught {s} / 20 stars!",fr:"🏆 Terminé : {s} / 20 étoiles!"},
+  best:{zh:"🏅 最佳：{b}",en:"🏅 Best: {b}",fr:"🏅 Record : {b}"}
+};
+const MINI_GAMES = [
+  { id:"penalty", icon:"⚽", css:"mini-penalty" },
+  { id:"memory", icon:"🃏", css:"mini-memory" },
+  { id:"catch", icon:"⭐", css:"mini-catch" }
+];
+let miniState = null, miniTimer = null;
+function miniT(k, vars) {
+  let t = (MINI_UI[k] && (MINI_UI[k][uiLang] || MINI_UI[k].zh)) || k;
+  if (vars) Object.keys(vars).forEach(v => { t = t.split("{" + v + "}").join(vars[v]); });
+  return t;
+}
+function ensureMini() {
+  if (!progress.miniGames || typeof progress.miniGames !== "object") progress.miniGames = { plays: 0, best: {} };
+  if (!progress.miniGames.best || typeof progress.miniGames.best !== "object") progress.miniGames.best = {};
+  if (typeof progress.miniGames.plays !== "number") progress.miniGames.plays = 0;
+  return progress.miniGames;
+}
+function stopMiniTimer() { if (miniTimer && typeof clearInterval === "function") clearInterval(miniTimer); miniTimer = null; }
+function renderMiniCard() {
+  setText("miniGameTitle", miniT("title"));
+  setText("miniGameText", miniT("cardText", { c: MINI_COST, n: progress.stickers || 0 }));
+  setText("miniGameButton", miniT("play", { c: MINI_COST }));
+}
+function miniWalletText() { return "🎟️ " + (progress.stickers || 0); }
+function openMiniGames() {
+  stopMiniTimer(); miniState = null;
+  renderMiniGames();
+  show(document.getElementById("miniScreen"));
+}
+function renderMiniGames() {
+  stopMiniTimer();
+  setText("miniTitle", miniT("title"));
+  setText("miniWallet", miniWalletText());
+  setText("miniHint", miniT("hint", { c: MINI_COST }));
+  setText("miniBackButton", miniT("choose"));
+  setText("miniHomeButton", t("home"));
+  const fb = document.getElementById("miniFeedback"); if (fb) fb.textContent = "";
+  const area = document.getElementById("miniPlayArea"); if (area) area.innerHTML = "";
+  const grid = document.getElementById("miniGrid"); if (!grid) return;
+  grid.innerHTML = "";
+  const best = ensureMini().best;
+  MINI_GAMES.forEach(g => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mini-card " + g.css;
+    btn.innerHTML = `<span class="icon">${g.icon}</span><strong>${miniT(g.id)}</strong>` +
+      `<span>${miniT(g.id + "Desc")}</span>` +
+      (best[g.id] !== undefined ? `<span>${miniT("best", { b: best[g.id] })}</span>` : "") +
+      `<span class="cost">${miniT("cost", { c: MINI_COST })}</span>`;
+    btn.addEventListener("click", () => askMiniGame(g.id));
+    grid.appendChild(btn);
+  });
+}
+function askMiniGame(id) {
+  stopMiniTimer(); miniState = null;
+  setText("miniWallet", miniWalletText());
+  const grid = document.getElementById("miniGrid"); if (grid) grid.innerHTML = "";
+  const fb = document.getElementById("miniFeedback"); if (fb) fb.textContent = "";
+  const area = document.getElementById("miniPlayArea"); if (!area) return;
+  area.innerHTML = "";
+  const msg = document.createElement("div");
+  msg.className = "mini-score";
+  const enough = (progress.stickers || 0) >= MINI_COST;
+  msg.textContent = enough
+    ? miniT("confirm", { g: miniT(id), c: MINI_COST, n: progress.stickers || 0 })
+    : miniT("notEnough", { c: MINI_COST, n: progress.stickers || 0 });
+  area.appendChild(msg);
+  const actions = document.createElement("div"); actions.className = "quiz-actions";
+  if (enough) {
+    const yes = document.createElement("button");
+    yes.type = "button"; yes.className = "control primary"; yes.textContent = miniT("yes", { c: MINI_COST });
+    yes.addEventListener("click", () => startMiniGame(id));
+    actions.appendChild(yes);
+  } else if (typeof soundWrong === "function") soundWrong();
+  const cancel = document.createElement("button");
+  cancel.type = "button"; cancel.className = "control"; cancel.textContent = miniT("cancel");
+  cancel.addEventListener("click", renderMiniGames);
+  actions.appendChild(cancel);
+  area.appendChild(actions);
+  return enough;
+}
+function payForMiniGame() {
+  if ((progress.stickers || 0) < MINI_COST) return false;
+  progress.stickers -= MINI_COST;
+  ensureMini().plays += 1;
+  saveProgress();
+  setText("miniWallet", miniWalletText());
+  return true;
+}
+function startMiniGame(id) {
+  if (!payForMiniGame()) { askMiniGame(id); return false; }
+  const grid = document.getElementById("miniGrid"); if (grid) grid.innerHTML = "";
+  const fb = document.getElementById("miniFeedback"); if (fb) fb.textContent = "";
+  if (typeof soundCorrect === "function") soundCorrect();
+  if (id === "penalty") { miniState = { id, shot: 0, goals: 0 }; renderPenalty(); }
+  else if (id === "memory") {
+    const animals = ["🐶","🐱","🐰","🦊","🐼","🦉"];
+    miniState = { id, cards: shuffle(animals.concat(animals)).map(e => ({ e, open: false, done: false })),
+      first: null, moves: 0, matched: 0, lock: false };
+    renderMemory();
+  } else if (id === "catch") {
+    miniState = { id, score: 0, left: 20, pos: Math.floor(Math.random() * 9), active: true };
+    renderCatch(); armCatchTimer();
+  } else return false;
+  return true;
+}
+function endMiniGame(id, score, message) {
+  stopMiniTimer();
+  const m = ensureMini();
+  if (m.best[id] === undefined || score > m.best[id]) m.best[id] = score;
+  saveProgress();
+  setText("miniWallet", miniWalletText());
+  const fb = document.getElementById("miniFeedback"); if (fb) fb.textContent = message;
+  if (typeof soundWin === "function") soundWin();
+  const area = document.getElementById("miniPlayArea"); if (!area) return;
+  const actions = document.createElement("div"); actions.className = "quiz-actions";
+  const again = document.createElement("button");
+  again.type = "button"; again.className = "control primary"; again.textContent = miniT("again", { c: MINI_COST });
+  again.addEventListener("click", () => askMiniGame(id));
+  const choose = document.createElement("button");
+  choose.type = "button"; choose.className = "control"; choose.textContent = miniT("choose");
+  choose.addEventListener("click", renderMiniGames);
+  actions.appendChild(again); actions.appendChild(choose);
+  area.appendChild(actions);
+}
+// --- penalty shootout: 5 shots, pick a corner, keeper guesses too ---
+function renderPenalty(keeperDir, wasGoal) {
+  const area = document.getElementById("miniPlayArea"); if (!area || !miniState) return;
+  area.innerHTML = "";
+  const goal = document.createElement("div"); goal.className = "goal-area";
+  const keeperIcon = keeperDir === "left" ? "🧤⬅️" : keeperDir === "right" ? "➡️🧤" : "🧤";
+  goal.textContent = "🥅 " + keeperIcon + (wasGoal ? " ⚽🎉" : " ⚽");
+  area.appendChild(goal);
+  const score = document.createElement("div"); score.className = "mini-score";
+  score.textContent = miniT("shotScore", { s: Math.min(miniState.shot + 1, 5), g: miniState.goals });
+  area.appendChild(score);
+  const actions = document.createElement("div"); actions.className = "quiz-actions";
+  ["left", "center", "right"].forEach(dir => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "control primary"; b.textContent = miniT(dir);
+    b.addEventListener("click", () => miniPenaltyShoot(dir));
+    actions.appendChild(b);
+  });
+  area.appendChild(actions);
+}
+function miniPenaltyShoot(dir) {
+  if (!miniState || miniState.id !== "penalty" || miniState.shot >= 5) return false;
+  const keeper = ["left", "center", "right"][Math.floor(Math.random() * 3)];
+  const wasGoal = dir !== keeper;
+  miniState.shot += 1; if (wasGoal) miniState.goals += 1;
+  const fb = document.getElementById("miniFeedback");
+  if (fb) fb.textContent = wasGoal ? miniT("goal") : miniT("saved");
+  if (wasGoal) { if (typeof soundCorrect === "function") soundCorrect(); }
+  else if (typeof soundWrong === "function") soundWrong();
+  renderPenalty(keeper, wasGoal);
+  if (miniState.shot >= 5) endMiniGame("penalty", miniState.goals, miniT("penaltyEnd", { g: miniState.goals }));
+  return wasGoal;
+}
+// --- memory pairs: 6 pairs ---
+function renderMemory() {
+  const area = document.getElementById("miniPlayArea"); if (!area || !miniState) return;
+  area.innerHTML = "";
+  const score = document.createElement("div"); score.className = "mini-score";
+  score.textContent = miniT("moves", { m: miniState.moves, p: miniState.matched });
+  area.appendChild(score);
+  const grid = document.createElement("div"); grid.className = "memory-grid";
+  miniState.cards.forEach((card, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "memory-card" + (card.done ? " done" : card.open ? " open" : "");
+    b.textContent = (card.open || card.done) ? card.e : "❓";
+    b.addEventListener("click", () => miniMemoryFlip(i));
+    grid.appendChild(b);
+  });
+  area.appendChild(grid);
+}
+function miniMemoryFlip(i) {
+  if (!miniState || miniState.id !== "memory" || miniState.lock) return false;
+  const card = miniState.cards[i];
+  if (!card || card.open || card.done) return false;
+  card.open = true;
+  const fb = document.getElementById("miniFeedback");
+  if (miniState.first === null) { miniState.first = i; renderMemory(); return true; }
+  const first = miniState.cards[miniState.first];
+  miniState.moves += 1;
+  if (first.e === card.e) {
+    first.done = card.done = true; miniState.matched += 1; miniState.first = null;
+    if (fb) fb.textContent = miniT("match");
+    if (typeof soundCorrect === "function") soundCorrect();
+    renderMemory();
+    if (miniState.matched >= 6) endMiniGame("memory", Math.max(0, 30 - miniState.moves), miniT("memoryEnd", { m: miniState.moves }));
+  } else {
+    miniState.lock = true;
+    if (fb) fb.textContent = miniT("noMatch");
+    if (typeof soundWrong === "function") soundWrong();
+    renderMemory();
+    const a = miniState.first; miniState.first = null;
+    setTimeout(() => {
+      if (miniState && miniState.id === "memory") {
+        miniState.cards[a].open = false; miniState.cards[i].open = false; miniState.lock = false;
+        renderMemory();
+      }
+    }, 750);
+  }
+  return true;
+}
+// --- catch the stars: 20 stars, tap fast ---
+function renderCatch() {
+  const area = document.getElementById("miniPlayArea"); if (!area || !miniState) return;
+  area.innerHTML = "";
+  const score = document.createElement("div"); score.className = "mini-score";
+  score.textContent = miniT("catchScore", { s: miniState.score, l: miniState.left });
+  area.appendChild(score);
+  const grid = document.createElement("div"); grid.className = "catch-grid";
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "catch-cell";
+    b.textContent = (miniState.active && i === miniState.pos) ? "⭐" : "·";
+    const idx = i;
+    b.addEventListener("click", () => miniCatchTap(idx));
+    grid.appendChild(b);
+  }
+  area.appendChild(grid);
+}
+function armCatchTimer() {
+  stopMiniTimer();
+  if (typeof setInterval === "function") miniTimer = setInterval(() => miniCatchAdvance(false), 1400);
+}
+function miniCatchAdvance(caught) {
+  if (!miniState || miniState.id !== "catch" || !miniState.active) return;
+  if (caught) miniState.score += 1;
+  miniState.left -= 1;
+  if (miniState.left <= 0) {
+    miniState.active = false; renderCatch();
+    endMiniGame("catch", miniState.score, miniT("catchEnd", { s: miniState.score }));
+    return;
+  }
+  miniState.pos = Math.floor(Math.random() * 9);
+  renderCatch(); armCatchTimer();
+}
+function miniCatchTap(i) {
+  if (!miniState || miniState.id !== "catch" || !miniState.active) return false;
+  const hit = i === miniState.pos;
+  if (hit) { if (typeof soundCorrect === "function") soundCorrect(); }
+  else if (typeof beep === "function") beep(330, 0, .12, "triangle");
+  miniCatchAdvance(hit);
+  return hit;
+}
+// wrap home / show / language so mini games stay in sync and timers stop on leave
+const _renderHomeV290 = renderHome;
+renderHome = function () { _renderHomeV290(); renderMiniCard(); };
+const _showV290 = show;
+show = function (screen, push) {
+  const ms = document.getElementById("miniScreen");
+  if (ms && screen !== ms) { ms.classList.add("hidden"); stopMiniTimer(); }
+  _showV290(screen, push);
+  if (ms && screen === ms) { ms.classList.remove("hidden"); currentScreenId = "miniScreen"; }
+};
+const _applyUiLangV290 = applyUiLang;
+applyUiLang = function () {
+  _applyUiLangV290(); renderMiniCard();
+  if (currentScreenId === "miniScreen" && !miniState) renderMiniGames();
+};
+(function initMiniGames() {
+  ensureMini(); renderMiniCard();
+  const btn = document.getElementById("miniGameButton");
+  if (btn) btn.addEventListener("click", openMiniGames);
+  const back = document.getElementById("miniBackButton");
+  if (back) back.addEventListener("click", renderMiniGames);
+  const home = document.getElementById("miniHomeButton");
+  if (home) home.addEventListener("click", () => { stopMiniTimer(); renderHome(); show(els.homeScreen); });
+})();
+window.__MINI_COST = MINI_COST;
+window.__askMiniGame = askMiniGame; window.__startMiniGame = startMiniGame;
+window.__payForMiniGame = payForMiniGame; window.__getMiniState = () => miniState;
+window.__miniPenaltyShoot = miniPenaltyShoot; window.__miniMemoryFlip = miniMemoryFlip;
+window.__miniCatchTap = miniCatchTap; window.__renderMiniGames = renderMiniGames;
 
 
 applyUiLang();
